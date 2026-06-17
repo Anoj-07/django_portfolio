@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+
+{% block branding %}
+  {{ block.super }}
+  <a href="{{ SITE_URL }}" class="button" style="margin-left:1rem; background:var(--site-accent); color:#fff; padding:6px 10px; border-radius:4px; text-decoration:none;">Visit site</a>
+{% endblock %}
+
+{% block userlinks %}
+  <a href="{{ SITE_URL }}" class="button" style="margin-right:0.75rem; background:var(--site-accent); color:#fff; padding:6px 8px; border-radius:4px; text-decoration:none;">Home</a>
+  {{ block.super }}
+{% endblock %}
+
+{% block nav-global %}
+  {{ block.super }}
+  <div style="display:inline-block; vertical-align:middle; margin-left:0.5rem;">
+    <a href="{{ SITE_URL }}" style="background:var(--site-accent); color:#fff; padding:6px 10px; border-radius:4px; text-decoration:none;">Home</a>
+  </div>
+{% endblock %}
+
+{% block header %}
+  {{ block.super }}
+  <div style="position:absolute; right:70px; top:8px; z-index:9999;">
+    <a href="{{ SITE_URL }}" class="admin-home-btn" style="background:var(--site-accent); color:#fff; padding:6px 10px; border-radius:4px; text-decoration:none; display:inline-block;">Home</a>
+  </div>
+{% endblock %}

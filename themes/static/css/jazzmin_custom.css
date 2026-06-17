@@ -1,0 +1,82 @@
+/* jazzmin_custom.css
+   Overrides to match the site's accent color (from themes/templates/base.html)
+   Accent: #c9a96e (dark theme) — adjust if needed
+*/
+
+:root {
+  --site-accent: #c9a96e;
+  --site-accent-dim: rgba(201,169,110,0.12);
+  --site-accent-dark: #a0742c;
+}
+
+/* Top navbar / header */
+.jz-topbar,
+.jazzmin .navbar.navbar-inverse,
+.jazzmin .navbar.navbar-inverse .navbar-brand {
+  background-color: transparent !important;
+}
+
+.jz-site-brand,
+.jz-site-title {
+  color: var(--site-accent) !important;
+}
+
+/* Primary buttons */
+.btn-primary,
+.jazzmin .btn-primary {
+  background-color: var(--site-accent) !important;
+  border-color: var(--site-accent) !important;
+  color: #0c0c0e !important;
+}
+.btn-primary:hover,
+.jazzmin .btn-primary:hover {
+  background-color: var(--site-accent-dark) !important;
+  border-color: var(--site-accent-dark) !important;
+}
+
+/* Sidebar active link */
+.jz-sidebar .nav > li > a.active,
+.jz-sidebar .nav > li > a:hover {
+  background: var(--site-accent-dim) !important;
+  color: var(--site-accent) !important;
+  border-left-color: var(--site-accent) !important;
+}
+
+/* Badges and highlights */
+.jz-badge,
+.jazzmin .badge-info,
+.jazzmin .badge-primary {
+  background-color: var(--site-accent) !important;
+  color: #0c0c0e !important;
+}
+
+/* Links */
+a,
+.jazzmin a {
+  color: var(--site-accent) !important;
+}
+
+/* Module headers and cards */
+.module h2,
+.jazzmin .app-label {
+  color: var(--site-accent) !important;
+}
+
+/* Small polish for form submit row */
+.change-form .submit-row .submit-row a,
+.change-form .submit-row .submit-row button {
+  background: var(--site-accent) !important;
+  border-color: var(--site-accent) !important;
+  color: #0c0c0e !important;
+}
+
+/* Keep contrast on dark text */
+.jazzmin .navbar .navbar-brand,
+.jazzmin .navbar .navbar-text {
+  color: inherit !important;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .jz-site-brand { font-size: 1rem !important; }
+}

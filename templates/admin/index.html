@@ -1,0 +1,67 @@
+{% extends "admin/index.html" %}
+{% load admin_stats %}
+
+{% block content %}
+  {% get_admin_stats as stats %}
+
+  <div class="dashboard-charts" style="margin-bottom:1.25rem;">
+    <div class="card mb-3" style="padding:1rem;">
+      <h4 style="color:var(--site-accent); margin-bottom:0.75rem;">Site Overview</h4>
+      <canvas id="siteStatsChart" width="900" height="280"></canvas>
+      <div style="display:flex; gap:1rem; margin-top:1rem;">
+        <div style="flex:1; padding:0.75rem; background:var(--site-accent-dim); border-radius:6px; text-align:center;">
+          <div style="font-size:1.25rem; font-weight:700;">{{ stats.blog_posts }}</div>
+          <div style="font-size:0.85rem; color:#666;">Blog posts</div>
+        </div>
+        <div style="flex:1; padding:0.75rem; background:var(--site-accent-dim); border-radius:6px; text-align:center;">
+          <div style="font-size:1.25rem; font-weight:700;">{{ stats.blog_comments }}</div>
+          <div style="font-size:0.85rem; color:#666;">Comments</div>
+        </div>
+        <div style="flex:1; padding:0.75rem; background:var(--site-accent-dim); border-radius:6px; text-align:center;">
+          <div style="font-size:1.25rem; font-weight:700;">{{ stats.projects }}</div>
+          <div style="font-size:0.85rem; color:#666;">Projects</div>
+        </div>
+        <div style="flex:1; padding:0.75rem; background:var(--site-accent-dim); border-radius:6px; text-align:center;">
+          <div style="font-size:1.25rem; font-weight:700;">{{ stats.avg_experience }} yrs</div>
+          <div style="font-size:0.85rem; color:#666;">Avg experience</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{ block.super }}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    (function() {
+      const ctx = document.getElementById('siteStatsChart').getContext('2d');
+      const data = {
+        labels: ['Blog posts', 'Comments', 'Projects', 'Messages', 'Subscribers'],
+        datasets: [{
+          label: 'Counts',
+          data: [{{ stats.blog_posts }}, {{ stats.blog_comments }}, {{ stats.projects }}, {{ stats.messages }}, {{ stats.subscribers }}],
+          backgroundColor: [
+            'rgba(201,169,110,0.95)',
+            'rgba(160,116,44,0.85)',
+            'rgba(201,169,110,0.7)',
+            'rgba(160,116,44,0.6)',
+            'rgba(201,169,110,0.5)'
+          ],
+          borderColor: 'rgba(0,0,0,0.05)',
+          borderWidth: 1
+        }]
+      };
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: data,
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    })();
+  </script>
+
+{% endblock %}

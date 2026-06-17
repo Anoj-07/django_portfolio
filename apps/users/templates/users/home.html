@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home | {{ display_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-20">
+    <section class="hero-section">
+        <div class="hero-eyebrow animate-in">Software developer</div>
+
+        <h1 class="hero-title animate-in delay-1">
+            Hi, I’m {{ display_name }}.
+        </h1>
+
+        <p class="hero-sub animate-in delay-2">
+            {% if profile and profile.bio %}
+                {{ profile.bio }}
+            {% else %}
+                I build fast, maintainable web applications with Django and Django REST Framework, and I love turning ideas into polished portfolio experiences.
+            {% endif %}
+        </p>
+
+        <div class="hero-actions animate-in delay-3">
+            <a href="/contact/" class="btn-primary">Contact me</a>
+            <a href="/projects/" class="btn-ghost">See projects</a>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-3 mt-12">
+        <div class="card-item p-8" style="background: var(--color-surface); border:1px solid var(--color-border);">
+            <h2 class="text-xl font-semibold mb-4">About me</h2>
+            <p class="text-base text-[var(--color-text-muted)] leading-7">
+                I’m a software developer focused on Django and API-driven web applications. I build strong backend systems, polished frontends, and full portfolio websites.
+            </p>
+            {% if profile and profile.location %}
+                <p class="mt-4"><strong>Location:</strong> {{ profile.location }}</p>
+            {% endif %}
+            {% if profile and profile.website %}
+                <p><strong>Website:</strong> <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer">{{ profile.website }}</a></p>
+            {% endif %}
+        </div>
+
+        <div class="card-item p-8" style="background: var(--color-surface); border:1px solid var(--color-border);">
+            <h2 class="text-xl font-semibold mb-4">Key skills</h2>
+            <div class="grid gap-2">
+                {% for skill in skills %}
+                    <span class="inline-flex items-center rounded-full px-3 py-2 text-sm font-medium" style="background: var(--color-surface-2); color: var(--color-text);">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card-item p-8" style="background: var(--color-surface); border:1px solid var(--color-border);">
+            <h2 class="text-xl font-semibold mb-4">Portfolio highlights</h2>
+            <ul class="space-y-3 text-[var(--color-text-muted)]">
+                <li><strong>{{ profile.experience_years|default:0 }}+</strong> years building web applications</li>
+                <li><strong>{{ project_count }}</strong> completed projects</li>
+                <li><strong>{{ blog_count }}</strong> published blog posts</li>
+            </ul>
+        </div>
+    </div>
+
+    {% if profile and profile.github_url or profile and profile.linkedin_url or profile and profile.twitter_url %}
+    <div class="mt-12 p-8" style="background: var(--color-surface); border:1px solid var(--color-border);">
+        <h2 class="text-xl font-semibold mb-4">Connect with me</h2>
+        <div class="flex flex-wrap gap-3">
+            {% if profile.github_url %}
+                <a class="btn-ghost" href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+            {% endif %}
+            {% if profile.linkedin_url %}
+                <a class="btn-ghost" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            {% endif %}
+            {% if profile.twitter_url %}
+                <a class="btn-ghost" href="{{ profile.twitter_url }}" target="_blank" rel="noopener noreferrer">Twitter</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

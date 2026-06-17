@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="max-w-4xl mx-auto py-10">
+
+    {% if post.featured_image %}
+    <img src="{{ post.featured_image.url }}"
+         class="w-full rounded-xl mb-6">
+    {% endif %}
+
+    <h1 class="text-5xl font-bold mb-4">
+        {{ post.title }}
+    </h1>
+
+    <div class="mb-4 opacity-70">
+        By {{ post.author.username }}
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6">
+        {% for tag in post.tag_list %}
+        <div class="badge badge-secondary">
+            {{ tag }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="prose max-w-none">
+        {{ post.content|linebreaks }}
+    </div>
+
+    <hr class="my-10">
+
+    <h2 class="text-3xl font-bold mb-6">
+        Comments
+    </h2>
+
+    {% for comment in comments %}
+
+    <div class="card bg-base-200 mb-4">
+        <div class="card-body">
+            <h3 class="font-bold">
+                {{ comment.author }}
+            </h3>
+
+            <p>
+                {{ comment.content }}
+            </p>
+        </div>
+    </div>
+
+    {% empty %}
+
+    <p>No comments yet.</p>
+
+    {% endfor %}
+
+    <hr class="my-10">
+
+    <h2 class="text-2xl font-bold mb-6">
+        Add Comment
+    </h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="space-y-4">
+
+            {{ comment_form.author }}
+            {{ comment_form.email }}
+            {{ comment_form.content }}
+
+        </div>
+
+        <button class="btn btn-primary mt-4">
+            Submit Comment
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

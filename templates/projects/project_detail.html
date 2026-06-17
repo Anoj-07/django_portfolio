@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ project.title }} - Projects{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8 md:px-8">
+    <div class="rounded-3xl border border-base-200 bg-base-100 shadow-xl overflow-hidden">
+        {% if project.featured_image %}
+        <div class="relative h-80 overflow-hidden bg-base-200 md:h-[28rem]">
+            <img src="{{ project.featured_image.url }}" alt="{{ project.title }}" class="h-full w-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-base-100/95"></div>
+            <div class="absolute bottom-6 left-6 rounded-3xl bg-base-100/90 p-4 shadow-lg">
+                <p class="text-sm text-base-content/70">{{ project.get_status_display }}</p>
+                <h1 class="text-3xl font-semibold text-base-content">{{ project.title }}</h1>
+            </div>
+        </div>
+        {% endif %}
+        <div class="grid gap-8 lg:grid-cols-[2fr_1fr] p-8 lg:p-10">
+            <section class="space-y-6">
+                <div class="rounded-3xl border border-base-200 bg-base-200/50 p-6">
+                    <div class="flex flex-wrap items-center gap-3 text-sm text-base-content/70">
+                        <span class="badge badge-outline badge-primary">{{ project.get_status_display }}</span>
+                        <span>{{ project.start_date|date:"M d, Y" }}{% if project.end_date %} - {{ project.end_date|date:"M d, Y" }}{% endif %}</span>
+                    </div>
+                    <p class="mt-4 text-lg leading-8 text-base-content/80">{{ project.short_description }}</p>
+                </div>
+
+                <div class="prose prose-lg text-base-content max-w-none">
+                    {{ project.description|safe }}
+                </div>
+
+                {% if project.technology_list %}
+                <div class="rounded-3xl border border-base-200 bg-base-100 p-6">
+                    <h2 class="text-xl font-semibold">Technologies Used</h2>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        {% for tech in project.technology_list %}
+                        <span class="badge badge-outline badge-secondary">{{ tech|striptags }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </section>
+
+            <aside class="space-y-6">
+                <div class="rounded-3xl border border-base-200 bg-base-100 p-6 shadow-sm">
+                    <h3 class="text-xl font-semibold">Project Links</h3>
+                    <div class="mt-4 flex flex-col gap-3">
+                        {% if project.github_url %}
+                        <a href="{{ project.github_url }}" target="_blank" rel="noreferrer" class="btn btn-outline btn-block">View on GitHub</a>
+                        {% endif %}
+                        {% if project.live_url %}
+                        <a href="{{ project.live_url }}" target="_blank" rel="noreferrer" class="btn btn-primary btn-block">View Live</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="rounded-3xl border border-base-200 bg-base-100 p-6 shadow-sm">
+                    <h3 class="text-xl font-semibold">Quick Actions</h3>
+                    <div class="mt-4 flex flex-col gap-3">
+                        <a href="/projects/" class="btn btn-ghost btn-sm">Back to All Projects</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,435 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact — Portfolio{% endblock %}
+
+{% block content %}
+
+<style>
+  .contact-section {
+    padding: 5rem 0 6rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .contact-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 1rem;
+  }
+
+  .contact-eyebrow::before {
+    content: '';
+    display: block;
+    width: 18px;
+    height: 1px;
+    background: var(--color-accent);
+    opacity: 0.6;
+  }
+
+  .contact-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--color-text);
+    margin: 0 0 1.25rem;
+  }
+
+  .contact-heading em {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .contact-desc {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+    max-width: 38ch;
+  }
+
+  .contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .contact-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.875rem 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    transition: border-color 0.2s;
+  }
+
+  .contact-detail-item:hover { border-color: var(--color-border-hover); }
+
+  .detail-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--color-accent-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-accent);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .detail-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+    margin-bottom: 1px;
+  }
+
+  .detail-value {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  /* ── Form card ── */
+  .contact-form-wrap {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 2.25rem;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .field-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .required-star {
+    color: #ef4444;
+    margin-left: 2px;
+  }
+
+  /* Target every input/textarea Django renders — no class needed */
+  .field-item input,
+  .field-item textarea {
+    width: 100%;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 300;
+    color: var(--color-text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+    -webkit-appearance: none;
+  }
+
+  .field-item input::placeholder,
+  .field-item textarea::placeholder {
+    color: var(--color-text-faint);
+  }
+
+  .field-item input:focus,
+  .field-item textarea:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-glow);
+    background: var(--color-surface);
+  }
+
+  /* Error state — added via JS after failed submit */
+  .field-item input.is-error,
+  .field-item textarea.is-error {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.08);
+  }
+
+  .field-error {
+    font-size: 0.75rem;
+    color: #ef4444;
+    margin-top: 1px;
+  }
+
+  /* ── Alert bars ── */
+  .alert-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.875rem 1.125rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+    border: 1px solid transparent;
+  }
+
+  .alert-bar.success {
+    background: rgba(34,197,94,0.08);
+    border-color: rgba(34,197,94,0.2);
+    color: #22c55e;
+  }
+
+  .alert-bar.error {
+    background: rgba(239,68,68,0.08);
+    border-color: rgba(239,68,68,0.2);
+    color: #ef4444;
+  }
+
+  /* ── Submit row ── */
+  .submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 0.5rem;
+  }
+
+  .submit-note {
+    font-size: 0.78rem;
+    font-weight: 300;
+    color: var(--color-text-faint);
+  }
+
+  .btn-submit {
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    background: var(--color-accent);
+    color: #0c0c0e;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-submit:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(0,0,0,0.2);
+    border-top-color: #0c0c0e;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 768px) {
+    .contact-section { grid-template-columns: 1fr; gap: 3rem; }
+    .field-row { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="container">
+  <div class="contact-section">
+
+    <!-- ══ Left: info panel ══ -->
+    <div class="contact-info animate-in">
+
+      <div class="contact-eyebrow">Get in touch</div>
+
+      <h1 class="contact-heading">
+        Let's <em>talk</em> about<br>your project.
+      </h1>
+
+      <p class="contact-desc">
+        Whether you have a question, a collaboration in mind, or just want to say hello — my inbox is always open.
+      </p>
+
+      <div class="contact-details">
+
+        <div class="contact-detail-item">
+          <div class="detail-icon">✉</div>
+          <div>
+            <div class="detail-label">Email</div>
+            <div class="detail-value">{% if contact_email %}{{ contact_email }}{% else %}anojrawal12345@gmail.com.com{% endif %}</div>
+          </div>
+        </div>
+
+        <div class="contact-detail-item">
+          <div class="detail-icon">☎</div>
+          <div>
+            <div class="detail-label">Phone</div>
+            <div class="detail-value">{% if contact_phone %}{{ contact_phone }}{% else %}+91 9892407329{% endif %}</div>
+          </div>
+        </div>
+
+        <div class="contact-detail-item">
+          <div class="detail-icon">◎</div>
+          <div>
+            <div class="detail-label">Location</div>
+            <div class="detail-value">{% if contact_location %}{{ contact_location }}{% else %}Available worldwide, remote-first{% endif %}</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ Right: form card ══ -->
+    <div class="contact-form-wrap animate-in delay-2">
+
+      <!-- Django flash messages -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert-bar {% if 'success' in message.tags %}success{% else %}error{% endif %}">
+            {% if 'success' in message.tags %}✓{% else %}✕{% endif %}
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" action="" id="contact-form" novalidate>
+        {% csrf_token %}
+
+        <div class="field-group">
+
+          <!-- Row 1: Name + Email -->
+          <div class="field-row">
+
+            <div class="field-item">
+              <label class="field-label" for="{{ form.name.id_for_label }}">
+                Name <span class="required-star">*</span>
+              </label>
+              {{ form.name }}
+              {% for error in form.name.errors %}
+                <span class="field-error">{{ error }}</span>
+              {% endfor %}
+            </div>
+
+            <div class="field-item">
+              <label class="field-label" for="{{ form.email.id_for_label }}">
+                Email <span class="required-star">*</span>
+              </label>
+              {{ form.email }}
+              {% for error in form.email.errors %}
+                <span class="field-error">{{ error }}</span>
+              {% endfor %}
+            </div>
+
+          </div>
+
+          <!-- Row 2: Phone + Subject -->
+          <div class="field-row">
+
+            <div class="field-item">
+              <label class="field-label" for="{{ form.phone.id_for_label }}">
+                Phone <span style="color:var(--color-text-faint); font-size:0.68rem;">(optional)</span>
+              </label>
+              {{ form.phone }}
+              {% for error in form.phone.errors %}
+                <span class="field-error">{{ error }}</span>
+              {% endfor %}
+            </div>
+
+            <div class="field-item">
+              <label class="field-label" for="{{ form.subject.id_for_label }}">
+                Subject <span class="required-star">*</span>
+              </label>
+              {{ form.subject }}
+              {% for error in form.subject.errors %}
+                <span class="field-error">{{ error }}</span>
+              {% endfor %}
+            </div>
+
+          </div>
+
+          <!-- Row 3: Message full width -->
+          <div class="field-item">
+            <label class="field-label" for="{{ form.message.id_for_label }}">
+              Message <span class="required-star">*</span>
+            </label>
+            {{ form.message }}
+            {% for error in form.message.errors %}
+              <span class="field-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+
+          <!-- Non-field errors -->
+          {% if form.non_field_errors %}
+            <div class="alert-bar error">
+              ✕ {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+
+        </div>
+
+        <div class="submit-row">
+          <span class="submit-note">I'll reply within 24 hours.</span>
+          <button type="submit" class="btn-submit" id="submit-btn">
+            <span class="spinner" id="submit-spinner"></span>
+            <span id="submit-label">Send Message</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const form    = document.getElementById('contact-form');
+  const btn     = document.getElementById('submit-btn');
+  const spinner = document.getElementById('submit-spinner');
+  const label   = document.getElementById('submit-label');
+
+  form.addEventListener('submit', function () {
+    // Only show loading if the form has values in required fields
+    const required = form.querySelectorAll('input[required], textarea[required]');
+    let allFilled = true;
+    required.forEach(el => { if (!el.value.trim()) allFilled = false; });
+
+    if (allFilled) {
+      btn.disabled = true;
+      spinner.style.display = 'block';
+      label.textContent = 'Sending…';
+    }
+  });
+</script>
+
+{% endblock %}

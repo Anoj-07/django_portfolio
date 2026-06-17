@@ -1,0 +1,24 @@
+{
+  "name": "themes",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@tailwindcss/cli": "4.2",
+    "autoprefixer": "^10.5.0",
+    "cross-env": "^10.1.0",
+    "daisyui": "5.5",
+    "postcss": "^8.5.15",
+    "tailwindcss": "4.2"
+  },
+  "dependencies": {
+    "lightningcss": "^1.32.0"
+  }
+}
