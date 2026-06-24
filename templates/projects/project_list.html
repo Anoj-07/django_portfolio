@@ -1,103 +1,453 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static split_filters %}
 
-{% block title %}Projects - Portfolio{% endblock %}
+{% block title %}Projects — {{ display_name|default:"Portfolio" }}{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 py-8 md:px-8">
-    <div class="mb-8 rounded-3xl bg-base-100 shadow-xl border border-base-200 p-8">
-        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-                <p class="text-sm uppercase tracking-[0.3em] text-primary">Projects</p>
-                <h1 class="text-4xl font-bold tracking-tight text-base-content mt-2">Featured work & case studies</h1>
-                <p class="mt-3 max-w-2xl text-base-content/80">Browse a curated set of portfolio projects built with modern web standards and real-world polish.</p>
-            </div>
-            <form method="get" class="form-control w-full max-w-md">
-                <div class="grid gap-3 md:grid-cols-[1fr_auto]">
-                    <input type="text" name="search" placeholder="Search projects..." value="{{ search }}" class="input input-bordered w-full" />
-                    <div class="flex items-center gap-2">
-                        <select name="status" class="select select-bordered">
-                            <option value="">All Status</option>
-                            {% for value, label in statuses %}
-                            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
-                            {% endfor %}
-                        </select>
-                        <button type="submit" class="btn btn-primary">Search</button>
-                    </div>
-                </div>
-            </form>
-        </div>
+<style>
+  .projects-header {
+    padding: 5rem 0 2.5rem;
+  }
 
-        <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div class="hidden sm:flex"></div>
-            <div class="hidden sm:flex"></div>
-            <div class="hidden sm:flex"></div>
-        </div>
-    </div>
+  .projects-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 0.75rem;
+  }
 
-    {% if projects %}
-    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {% for project in projects %}
-        <article class="card card-compact overflow-hidden rounded-3xl border border-base-200 bg-base-100 shadow-lg transition-shadow duration-300 hover:shadow-2xl">
-            {% if project.thumbnail %}
-            <figure class="h-56 overflow-hidden bg-base-200">
-                <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" class="h-full w-full object-cover" />
-            </figure>
-            {% endif %}
-            <div class="card-body">
-                <div class="mb-3 flex flex-wrap gap-2 text-sm text-base-content/70">
-                    <span class="badge badge-outline badge-primary">{{ project.get_status_display }}</span>
-                    <span>{{ project.start_date|date:"M d, Y" }}{% if project.end_date %} - {{ project.end_date|date:"M d, Y" }}{% endif %}</span>
-                </div>
-                <h2 class="card-title text-2xl">{{ project.title }}</h2>
-                <p class="text-base-content/80">{{ project.short_description|truncatewords:20 }}</p>
-                {% if project.technology_list %}
-                <div class="mt-4 flex flex-wrap gap-2">
-                    {% for tech in project.technology_list %}
-                    <span class="badge badge-outline badge-secondary">{{ tech|striptags }}</span>
-                    {% endfor %}
-                </div>
-                {% endif %}
-                <div class="card-actions justify-end mt-6">
-                    <a href="{% url 'projects:detail' project.slug %}" class="btn btn-primary btn-sm">View Details</a>
-                </div>
-            </div>
-        </article>
+  .projects-eyebrow::before {
+    content: '';
+    display: block;
+    width: 18px;
+    height: 1px;
+    background: var(--color-accent);
+    opacity: 0.6;
+  }
+
+  .projects-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    color: var(--color-text);
+    margin: 0 0 1rem;
+  }
+
+  .projects-heading em {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .projects-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+    max-width: 46ch;
+    line-height: 1.75;
+    margin: 0 0 2.5rem;
+  }
+
+  /* ── Search / filter bar ── */
+  .projects-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 2.5rem;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 320px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-faint);
+    pointer-events: none;
+    font-size: 14px;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 9px 12px 9px 36px;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 300;
+    color: var(--color-text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-input::placeholder { color: var(--color-text-faint); }
+
+  .search-input:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-glow);
+  }
+
+  .status-select {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .status-select:focus { border-color: var(--color-accent); }
+
+  .btn-search {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    background: var(--color-accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-search:hover { opacity: 0.88; }
+
+  /* ── Projects grid ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 5rem;
+  }
+
+  .project-card {
+    background: var(--color-surface);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-card:hover { background: var(--color-surface-2); }
+
+  .project-card-media {
+    width: 100%;
+    height: 196px;
+    overflow: hidden;
+    background: var(--color-surface-2);
+    flex-shrink: 0;
+  }
+
+  .project-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .project-card:hover .project-card-media img {
+    transform: scale(1.04);
+  }
+
+  .project-card-media-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-faint);
+    font-size: 2rem;
+    background: var(--color-surface-2);
+  }
+
+  .project-card-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    flex: 1;
+  }
+
+  .project-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .project-status {
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 99px;
+    border: 1px solid;
+  }
+
+  .project-status.completed {
+    color: #22c55e;
+    border-color: rgba(34,197,94,0.25);
+    background: rgba(34,197,94,0.08);
+  }
+
+  .project-status.in_progress {
+    color: var(--color-accent);
+    border-color: rgba(201,169,110,0.25);
+    background: var(--color-accent-dim);
+  }
+
+  .project-status.planned {
+    color: var(--color-text-faint);
+    border-color: var(--color-border);
+    background: transparent;
+  }
+
+  .project-date {
+    font-size: 0.75rem;
+    color: var(--color-text-faint);
+  }
+
+  .project-card-title {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .project-card-desc {
+    font-size: 0.84375rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+    line-height: 1.65;
+    flex: 1;
+  }
+
+  .project-tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 0.5rem;
+  }
+
+  .project-tech {
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--color-text-faint);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    padding: 2px 8px;
+  }
+
+  .project-card-arrow {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-faint);
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+
+  .project-card:hover .project-card-arrow {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
+    transform: translate(2px, -2px);
+  }
+
+  /* ── Empty ── */
+  .projects-empty {
+    grid-column: 1/-1;
+    padding: 5rem 2rem;
+    text-align: center;
+    background: var(--color-surface);
+  }
+
+  .empty-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    opacity: 0.2;
+  }
+
+  .empty-title {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-sub {
+    font-size: 0.875rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+  }
+
+  /* ── Pagination ── */
+  .pagination-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 5rem;
+  }
+
+  .page-btn {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 7px 13px;
+    text-decoration: none;
+    transition: all 0.18s;
+  }
+
+  .page-btn:hover, .page-btn.active {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background: var(--color-accent-dim);
+  }
+
+  .page-btn.disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    .projects-grid { grid-template-columns: 1fr; }
+    .projects-toolbar { flex-direction: column; align-items: stretch; }
+    .search-wrap { max-width: 100%; }
+  }
+</style>
+
+<div class="container">
+
+  <!-- Header -->
+  <header class="projects-header animate-in">
+    <div class="projects-eyebrow">Portfolio</div>
+    <h1 class="projects-heading">Featured <em>work</em> &amp; case studies</h1>
+    <p class="projects-sub">Real-world projects built with modern standards, clean code, and attention to detail.</p>
+
+    <!-- Toolbar -->
+    <form method="get" class="projects-toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" name="search" placeholder="Search projects…" value="{{ search }}" class="search-input" />
+      </div>
+      <select name="status" class="status-select">
+        <option value="">All status</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
+      </select>
+      <button type="submit" class="btn-search">Search</button>
+    </form>
+  </header>
+
+  <!-- Grid -->
+  <div class="projects-grid animate-in delay-1">
+    {% for project in projects %}
+    <a href="{% url 'projects:detail' project.slug %}" class="project-card">
+
+      {% if project.thumbnail %}
+        <div class="project-card-media">
+          <img src="{{ project.thumbnail|absurl:request }}" alt="{{ project.title }}">
+        </div>
+      {% else %}
+        <div class="project-card-media">
+          <div class="project-card-media-placeholder">◈</div>
+        </div>
+      {% endif %}
+
+      <div class="project-card-arrow">↗</div>
+
+      <div class="project-card-body">
+        <div class="project-card-meta">
+          <span class="project-status {{ project.status }}">{{ project.get_status_display }}</span>
+          <span class="project-date">{{ project.start_date|date:"Y" }}</span>
+        </div>
+        <div class="project-card-title">{{ project.title }}</div>
+        <p class="project-card-desc">{{ project.short_description|truncatewords:18 }}</p>
+        {% if project.technology_list %}
+        <div class="project-tech-list">
+          {% for tech in project.technology_list|slice:":4" %}
+          <span class="project-tech">{{ tech|striptags }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </a>
+
+    {% empty %}
+    <div class="projects-empty">
+      <div class="empty-icon">◈</div>
+      <p class="empty-title">No projects found</p>
+      <p class="empty-sub">Try adjusting your search or filters.</p>
     </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if is_paginated %}
+  <div class="pagination-row animate-in">
+    {% if page_obj.has_previous %}
+      <a href="?page=1" class="page-btn">First</a>
+      <a href="?page={{ page_obj.previous_page_number }}" class="page-btn">← Prev</a>
     {% else %}
-    <div class="rounded-3xl border border-base-200 bg-base-100 p-10 text-center shadow-sm">
-        <h2 class="text-2xl font-semibold">No projects found</h2>
-        <p class="mt-3 text-base-content/70">Adjust your filters or check back soon for new portfolio work.</p>
-    </div>
+      <span class="page-btn disabled">First</span>
+      <span class="page-btn disabled">← Prev</span>
     {% endif %}
 
-    {% if is_paginated %}
-    <div class="mt-10 flex flex-col items-center gap-4">
-        <div class="btn-group">
-            {% if page_obj.has_previous %}
-            <a class="btn btn-outline" href="?page=1">First</a>
-            <a class="btn btn-outline" href="?page={{ page_obj.previous_page_number }}">Previous</a>
-            {% else %}
-            <button class="btn btn-disabled">First</button>
-            <button class="btn btn-disabled">Previous</button>
-            {% endif %}
-        </div>
-        <div class="flex flex-wrap justify-center gap-2">
-            {% for num in page_obj.paginator.page_range %}
-            <a href="?page={{ num }}" class="btn btn-sm {% if page_obj.number == num %}btn-primary{% else %}btn-ghost{% endif %}">{{ num }}</a>
-            {% endfor %}
-        </div>
-        <div class="btn-group">
-            {% if page_obj.has_next %}
-            <a class="btn btn-outline" href="?page={{ page_obj.next_page_number }}">Next</a>
-            <a class="btn btn-outline" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
-            {% else %}
-            <button class="btn btn-disabled">Next</button>
-            <button class="btn btn-disabled">Last</button>
-            {% endif %}
-        </div>
-    </div>
+    {% for num in page_obj.paginator.page_range %}
+      <a href="?page={{ num }}" class="page-btn {% if page_obj.number == num %}active{% endif %}">{{ num }}</a>
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" class="page-btn">Next →</a>
+      <a href="?page={{ page_obj.paginator.num_pages }}" class="page-btn">Last</a>
+    {% else %}
+      <span class="page-btn disabled">Next →</span>
+      <span class="page-btn disabled">Last</span>
     {% endif %}
+  </div>
+  {% endif %}
+
 </div>
 {% endblock %}

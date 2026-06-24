@@ -1,84 +1,536 @@
 {% extends 'base.html' %}
+{% load static split_filters %}
+
+{% block title %}{{ post.title }} — Blog{% endblock %}
 
 {% block content %}
+<style>
+  /* ── Hero ── */
+  .article-hero {
+    position: relative;
+    width: 100%;
+    height: 460px;
+    overflow: hidden;
+    background: var(--color-surface-2);
+  }
 
-<div class="max-w-4xl mx-auto py-10">
+  .article-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
 
-    {% if post.featured_image %}
-    <img src="{{ post.featured_image.url }}"
-         class="w-full rounded-xl mb-6">
-    {% endif %}
+  .article-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--color-bg) 0%, rgba(0,0,0,0.15) 55%, transparent 100%);
+  }
 
-    <h1 class="text-5xl font-bold mb-4">
-        {{ post.title }}
-    </h1>
+  /* ── Layout ── */
+  .article-layout {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 4rem;
+    padding: 3.5rem 0 6rem;
+    align-items: start;
+  }
 
-    <div class="mb-4 opacity-70">
-        By {{ post.author.username }}
-    </div>
+  /* ── Article header ── */
+  .article-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--color-text-faint);
+    margin-bottom: 2rem;
+  }
 
-    <div class="flex flex-wrap gap-2 mb-6">
-        {% for tag in post.tag_list %}
-        <div class="badge badge-secondary">
-            {{ tag }}
-        </div>
-        {% endfor %}
-    </div>
+  .article-breadcrumb a {
+    color: var(--color-text-faint);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
 
-    <div class="prose max-w-none">
-        {{ post.content|linebreaks }}
-    </div>
+  .article-breadcrumb a:hover { color: var(--color-accent); }
 
-    <hr class="my-10">
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1.25rem;
+  }
 
-    <h2 class="text-3xl font-bold mb-6">
-        Comments
-    </h2>
+  .article-tag {
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    background: var(--color-accent-dim);
+    border-radius: 4px;
+    padding: 3px 9px;
+  }
 
-    {% for comment in comments %}
+  .article-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 4vw, 3rem);
+    color: var(--color-text);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin: 0 0 1.5rem;
+  }
 
-    <div class="card bg-base-200 mb-4">
-        <div class="card-body">
-            <h3 class="font-bold">
-                {{ comment.author }}
-            </h3>
+  .article-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--color-border);
+  }
 
-            <p>
-                {{ comment.content }}
-            </p>
-        </div>
-    </div>
+  .article-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-accent-dim);
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
 
-    {% empty %}
+  .article-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
-    <p>No comments yet.</p>
+  .article-meta-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
 
-    {% endfor %}
+  .article-author {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-text);
+  }
 
-    <hr class="my-10">
+  .article-date {
+    font-size: 0.78rem;
+    color: var(--color-text-faint);
+  }
 
-    <h2 class="text-2xl font-bold mb-6">
-        Add Comment
-    </h2>
+  .article-meta-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--color-border);
+    margin-left: auto;
+  }
 
-    <form method="POST">
+  .article-read-time {
+    font-size: 0.78rem;
+    color: var(--color-text-faint);
+  }
 
-        {% csrf_token %}
+  /* ── Article body ── */
+  .article-body {
+    font-size: 1.0625rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+    line-height: 1.85;
+  }
 
-        <div class="space-y-4">
+  .article-body p { margin-bottom: 1.5rem; }
 
-            {{ comment_form.author }}
-            {{ comment_form.email }}
-            {{ comment_form.content }}
+  .article-body h2 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+    margin: 2.5rem 0 1rem;
+    line-height: 1.2;
+  }
 
-        </div>
+  .article-body h3 {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+    margin: 2rem 0 0.75rem;
+  }
 
-        <button class="btn btn-primary mt-4">
-            Submit Comment
-        </button>
+  .article-body a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: rgba(14,116,144,0.35);
+    transition: text-decoration-color 0.2s;
+  }
 
-    </form>
+  .article-body a:hover { text-decoration-color: currentColor; }
 
+  .article-body code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.875em;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    padding: 2px 6px;
+    color: var(--color-accent);
+  }
+
+  .article-body pre {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+  }
+
+  .article-body pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  .article-body blockquote {
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface);
+    margin: 1.5rem 0;
+    padding: 1.25rem 1.5rem;
+    border-radius: 0 10px 10px 0;
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  .article-body ul, .article-body ol {
+    margin: 1.25rem 0;
+    padding-left: 1.5rem;
+  }
+
+  .article-body li {
+    margin-bottom: 0.5rem;
+    line-height: 1.75;
+  }
+
+  .article-body img {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    margin: 1.5rem 0;
+  }
+
+  /* ── Sidebar ── */
+  .article-sidebar {
+    position: sticky;
+    top: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .sidebar-block {
+    background: var(--color-surface);
+    padding: 1.5rem;
+  }
+
+  .sidebar-label {
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+    margin-bottom: 0.875rem;
+  }
+
+  .sidebar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: var(--color-text-faint);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .sidebar-back:hover { color: var(--color-accent); }
+
+  /* ── Comments ── */
+  .comments-section {
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .comments-heading {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+    margin: 0 0 2rem;
+  }
+
+  .comment-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .comment-card:hover { border-color: var(--color-border-hover); }
+
+  .comment-author {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text);
+    margin-bottom: 0.4rem;
+  }
+
+  .comment-date {
+    font-size: 0.75rem;
+    color: var(--color-text-faint);
+    margin-bottom: 0.75rem;
+  }
+
+  .comment-content {
+    font-size: 0.9375rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  .no-comments {
+    font-size: 0.9375rem;
+    font-weight: 300;
+    color: var(--color-text-faint);
+    padding: 2rem 0;
+    text-align: center;
+  }
+
+  /* ── Comment form ── */
+  .comment-form-heading {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+    margin: 3rem 0 1.5rem;
+  }
+
+  .comment-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .comment-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .comment-field label {
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .comment-field input,
+  .comment-field textarea {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 300;
+    color: var(--color-text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+    width: 100%;
+  }
+
+  .comment-field input::placeholder,
+  .comment-field textarea::placeholder { color: var(--color-text-faint); }
+
+  .comment-field input:focus,
+  .comment-field textarea:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-glow);
+  }
+
+  .btn-comment {
+    font-size: 0.875rem;
+    font-weight: 400;
+    background: var(--color-accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 26px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 1rem;
+    display: inline-block;
+  }
+
+  .btn-comment:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  @media (max-width: 900px) {
+    .article-layout { grid-template-columns: 1fr; }
+    .article-sidebar { position: static; }
+    .article-hero { height: 280px; }
+    .comment-form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+{% if post.featured_image %}
+<div class="article-hero animate-in">
+  <img src="{{ post.featured_image|absurl:request }}" alt="{{ post.title }}">
+  <div class="article-hero-overlay"></div>
 </div>
+{% endif %}
 
+<div class="container">
+  <div class="article-layout">
+
+    <!-- ═══ ARTICLE ═══ -->
+    <article class="animate-in">
+
+      <nav class="article-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="{% url 'blog:list' %}">Blog</a>
+        <span>/</span>
+        <span>{{ post.title|truncatechars:40 }}</span>
+      </nav>
+
+      {% if post.tag_list %}
+      <div class="article-tags">
+        {% for tag in post.tag_list %}
+        <span class="article-tag">{{ tag }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <h1 class="article-title">{{ post.title }}</h1>
+
+      <div class="article-meta-row">
+        <div class="article-avatar">
+          {% if post.author.profile.avatar %}
+            <img src="{{ post.author.profile.avatar|absurl:request }}" alt="{{ post.author.username }}">
+          {% else %}
+            {{ post.author.username|first }}
+          {% endif %}
+        </div>
+        <div class="article-meta-text">
+          <span class="article-author">{{ post.author.get_full_name|default:post.author.username }}</span>
+          <span class="article-date">{{ post.published_at|date:"F j, Y"|default:post.created_at|date:"F j, Y" }}</span>
+        </div>
+        {% if post.read_time %}
+        <div class="article-meta-sep"></div>
+        <span class="article-read-time">{{ post.read_time }} min read</span>
+        {% endif %}
+      </div>
+
+      <div class="article-body">
+        {{ post.content|linebreaks }}
+      </div>
+
+      <!-- ─── Comments ─── -->
+      <div class="comments-section">
+        <h2 class="comments-heading">
+          Comments
+          {% if comments %}({{ comments|length }}){% endif %}
+        </h2>
+
+        {% for comment in comments %}
+        <div class="comment-card">
+          <div class="comment-author">{{ comment.author }}</div>
+          <div class="comment-date">{{ comment.created_at|date:"M j, Y" }}</div>
+          <p class="comment-content">{{ comment.content }}</p>
+        </div>
+        {% empty %}
+        <p class="no-comments">No comments yet. Be the first to share your thoughts.</p>
+        {% endfor %}
+
+        <h3 class="comment-form-heading">Leave a comment</h3>
+
+        <form method="POST">
+          {% csrf_token %}
+          <div class="comment-form-grid">
+            <div class="comment-field">
+              <label for="{{ comment_form.author.id_for_label }}">Name</label>
+              {{ comment_form.author }}
+            </div>
+            <div class="comment-field">
+              <label for="{{ comment_form.email.id_for_label }}">Email</label>
+              {{ comment_form.email }}
+            </div>
+          </div>
+          <div class="comment-field">
+            <label for="{{ comment_form.content.id_for_label }}">Comment</label>
+            {{ comment_form.content }}
+          </div>
+          <button type="submit" class="btn-comment">Post comment</button>
+        </form>
+      </div>
+
+    </article>
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="article-sidebar animate-in delay-1">
+
+      <div class="sidebar-block">
+        <p class="sidebar-label">Published</p>
+        <p style="font-size:0.9375rem;color:var(--color-text-muted);font-weight:300;">
+          {{ post.published_at|date:"F j, Y"|default:post.created_at|date:"F j, Y" }}
+        </p>
+      </div>
+
+      {% if post.tag_list %}
+      <div class="sidebar-block">
+        <p class="sidebar-label">Tags</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          {% for tag in post.tag_list %}
+          <span style="font-size:0.75rem;color:var(--color-accent);background:var(--color-accent-dim);border-radius:4px;padding:3px 9px;">{{ tag }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="sidebar-block">
+        <p class="sidebar-label">Author</p>
+        <p style="font-size:0.875rem;color:var(--color-text-muted);font-weight:300;">
+          {{ post.author.get_full_name|default:post.author.username }}
+        </p>
+      </div>
+
+      <div class="sidebar-block">
+        <a href="{% url 'blog:list' %}" class="sidebar-back">← All posts</a>
+      </div>
+
+    </aside>
+  </div>
+</div>
 {% endblock %}

@@ -1,9 +1,10 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 from .models import BlogPost, BlogComment
 
 
 @admin.register(BlogPost)
-class BlogPostAdmin(admin.ModelAdmin):
+class BlogPostAdmin(ModelAdmin):
     list_display = ('title', 'author', 'status', 'created_at', 'published_at')
     list_filter = ('status', 'created_at', 'published_at')
     search_fields = ('title', 'content')
@@ -19,7 +20,7 @@ class BlogPostAdmin(admin.ModelAdmin):
 
 
 @admin.register(BlogComment)
-class BlogCommentAdmin(admin.ModelAdmin):
+class BlogCommentAdmin(ModelAdmin):
     list_display = ('author', 'post', 'is_approved', 'created_at')
     list_filter = ('is_approved', 'created_at')
     search_fields = ('author', 'email', 'content')

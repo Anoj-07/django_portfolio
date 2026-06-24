@@ -1,9 +1,10 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 from .models import UserProfile
 
 
 @admin.register(UserProfile)
-class UserProfileAdmin(admin.ModelAdmin):
+class UserProfileAdmin(ModelAdmin):
     list_display = ('user', 'location', 'experience_years', 'created_at')
     list_filter = ('created_at', 'experience_years')
     search_fields = ('user__username', 'user__email', 'location', 'skills')
@@ -16,4 +17,3 @@ class UserProfileAdmin(admin.ModelAdmin):
         ('Social Links', {'fields': ('website', 'github_url', 'linkedin_url', 'twitter_url')}),
         ('Timestamps', {'fields': ('created_at', 'updated_at'), 'classes': ('collapse',)}),
     )
-

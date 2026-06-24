@@ -1,465 +1,708 @@
 {% extends 'base.html' %}
+{% load split_filters %}
 
 {% block title %}Blog — Portfolio{% endblock %}
 
 {% block content %}
-
 <style>
-    .blog-header {
-        padding: 4.5rem 0 2rem;
-    }
+  /* ─── Colour overrides for blog page ─── */
+  :root {
+    --blog-accent:       var(--color-accent);       /* Teal Blue */
+    --blog-accent-dim:   var(--color-accent-dim);
+    --blog-accent-glow:  var(--color-accent-glow);
+    --blog-accent-2:     var(--color-mint);         /* Magic Mint */
+    --blog-accent-2-dim: rgba(158,236,209,0.15);
+  }
 
-    .blog-header-inner {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 1.5rem;
-        flex-wrap: wrap;
-    }
+  /* ─── Animated gradient heading ─── */
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
 
-    .blog-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.72rem;
-        font-weight: 400;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--color-accent);
-        margin-bottom: 0.75rem;
-    }
+  .blog-heading-gradient {
+    background: linear-gradient(120deg, var(--color-text) 15%, #0e7490 45%, #9eecd1 80%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 6s ease infinite;
+  }
 
-    .blog-eyebrow::before {
-        content: '';
-        display: block;
-        width: 18px;
-        height: 1px;
-        background: var(--color-accent);
-        opacity: 0.6;
-    }
+  /* ─── Scroll-reveal keyframe ─── */
+  @keyframes revealUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 
-    .blog-heading {
-        font-family: var(--font-display);
-        font-size: clamp(2rem, 4.5vw, 3.25rem);
-        letter-spacing: -0.03em;
-        line-height: 1.08;
-        color: var(--color-text);
-        margin: 0;
-    }
+  .reveal {
+    opacity: 0;
+  }
 
-    .blog-heading em {
-        font-style: italic;
-        color: var(--color-accent);
-    }
+  .reveal.visible {
+    animation: revealUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 
-    .blog-header-right {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
+  /* stagger helpers */
+  .reveal.d1 { animation-delay: 0.05s; }
+  .reveal.d2 { animation-delay: 0.12s; }
+  .reveal.d3 { animation-delay: 0.19s; }
+  .reveal.d4 { animation-delay: 0.26s; }
+  .reveal.d5 { animation-delay: 0.33s; }
+  .reveal.d6 { animation-delay: 0.40s; }
 
-    .post-count {
-        font-size: 0.78rem;
-        color: var(--color-text-faint);
-    }
+  /* ─── Header ─── */
+  .blog-header {
+    padding: 5rem 0 0;
+  }
 
-    .btn-new-post {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.8125rem;
-        font-weight: 400;
-        letter-spacing: 0.02em;
-        background: var(--color-accent);
-        color: #0c0c0e;
-        border: none;
-        border-radius: 8px;
-        padding: 8px 18px;
-        text-decoration: none;
-        transition: opacity 0.2s, transform 0.15s;
-        white-space: nowrap;
-    }
+  .blog-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blog-accent);
+    margin-bottom: 0.875rem;
+  }
 
-    .btn-new-post:hover { opacity: 0.88; transform: translateY(-1px); }
+  .blog-eyebrow::before {
+    content: '';
+    display: block;
+    width: 22px;
+    height: 1px;
+    background: var(--blog-accent);
+    opacity: 0.55;
+  }
 
-    /* ── Filter bar ── */
-    .filter-bar {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 1rem 0 1.75rem;
-        overflow-x: auto;
-        scrollbar-width: none;
-        flex-wrap: wrap;
-    }
+  .blog-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    margin: 0 0 1rem;
+  }
 
-    .filter-bar::-webkit-scrollbar { display: none; }
+  .blog-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+    max-width: 44ch;
+    line-height: 1.75;
+    margin: 0 0 2.5rem;
+  }
 
-    .filter-label {
-        font-size: 0.68rem;
-        font-weight: 400;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--color-text-faint);
-        white-space: nowrap;
-        margin-right: 4px;
-        flex-shrink: 0;
-    }
+  /* ─── Search bar ─── */
+  .blog-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 1.75rem;
+  }
 
-    .filter-pill {
-        font-size: 0.75rem;
-        font-weight: 400;
-        color: var(--color-text-muted);
-        background: transparent;
-        border: 1px solid var(--color-border);
-        border-radius: 99px;
-        padding: 4px 13px;
-        text-decoration: none;
-        transition: all 0.18s;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 340px;
+  }
 
-    .filter-pill:hover,
-    .filter-pill.active {
-        border-color: var(--color-accent);
-        color: var(--color-accent);
-        background: var(--color-accent-dim);
-    }
+  .search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-faint);
+    pointer-events: none;
+    font-size: 15px;
+  }
 
-    /* ── Card list (single column) ── */
-    .posts-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
-        margin-bottom: 5rem;
-    }
+  .search-input {
+    width: 100%;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 10px 12px 10px 38px;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 300;
+    color: var(--color-text);
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
 
-    /* ── Card ── */
-    .post-card {
-        background: var(--color-surface);
-        padding: 0.75rem;
-        text-decoration: none;
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        position: relative;
-        transition: transform 0.18s, box-shadow 0.18s;
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid var(--color-border);
-    }
+  .search-input::placeholder { color: var(--color-text-faint); }
 
-    .post-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
-        background: var(--color-surface-2);
-    }
+  .search-input:focus {
+    border-color: var(--blog-accent);
+    box-shadow: 0 0 0 3px var(--blog-accent-glow);
+  }
 
-    /* Image */
-    .post-card-media {
-        flex: 0 0 auto;
-        width: 100%;
-        height: 220px;
-        overflow: hidden;
-        border-radius: 10px;
-        background: var(--color-surface-2);
-    }
+  .btn-search {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    background: var(--blog-accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 22px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
 
-    .post-card-media img, .post-card-image {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
+  .btn-search:hover { opacity: 0.88; transform: translateY(-1px); }
 
-    /* Card content */
-    .post-card-content {
-        padding: 0.5rem 0.5rem 0.75rem 0.5rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
+  .post-count-badge {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--blog-accent);
+    background: var(--blog-accent-dim);
+    border: 1px solid rgba(14,116,144,0.2);
+    border-radius: 99px;
+    padding: 5px 14px;
+    white-space: nowrap;
+  }
 
-    /* Desktop: row layout like ecommerce item cards */
-    @media (min-width: 768px) {
-        .posts-grid { gap: 1rem; }
-        .post-card { flex-direction: row; align-items: stretch; }
-        .post-card-media { width: 320px; height: 200px; border-radius: 8px 0 0 8px; }
-        .post-card-content { padding: 1rem; flex: 1 1 auto; }
-    }
+  /* ─── Filter pills ─── */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 0 2.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: wrap;
+  }
 
-    .post-card:hover .post-card-image { opacity: 1; }
+  .filter-bar::-webkit-scrollbar { display: none; }
 
-    /* Placeholder shown only on featured card when no image */
-    .post-card-placeholder {
-        width: 100%;
-        aspect-ratio: 21 / 7;
-        border-radius: 10px;
-        background: var(--color-surface-2);
-        border: 1px solid var(--color-border);
-        margin-bottom: 1.125rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
+  .filter-label {
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
 
-    .placeholder-glyph {
-        font-size: 1.75rem;
-        opacity: 0.1;
-        color: var(--color-text);
-        user-select: none;
-    }
+  .filter-pill {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 99px;
+    padding: 5px 14px;
+    text-decoration: none;
+    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
 
-    /* Top row */
-    .post-card-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 0.75rem;
-    }
+  .filter-pill:hover {
+    border-color: var(--blog-accent);
+    color: var(--blog-accent);
+    background: var(--blog-accent-dim);
+    transform: scale(1.05);
+  }
 
-    .post-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-    }
+  .filter-pill.active {
+    border-color: var(--blog-accent);
+    color: #ffffff;
+    background: var(--blog-accent);
+    transform: scale(1.05);
+  }
 
-    .post-tag {
-        font-size: 0.68rem;
-        font-weight: 400;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--color-accent);
-        background: var(--color-accent-dim);
-        padding: 3px 8px;
-        border-radius: 4px;
-    }
+  /* ─── Grid layout ─── */
+  /*
+   * Featured (first post): full width
+   * Rest: 2-column grid below
+   */
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 5rem;
+  }
 
-    .post-arrow {
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        border: 1px solid var(--color-border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--color-text-faint);
-        font-size: 12px;
-        flex-shrink: 0;
-        transition: all 0.2s;
-        margin-top: 1px;
-    }
+  /* ─── Featured card (first post) ─── */
+  .post-card-featured {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--color-surface);
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.22s;
+    min-height: 320px;
+  }
 
-    .post-card:hover .post-arrow {
-        background: var(--color-accent);
-        border-color: var(--color-accent);
-        color: #0c0c0e;
-        transform: translate(2px, -2px);
-    }
+  .post-card-featured:hover { background: var(--color-surface-2); }
 
-    /* Title */
-    .post-title {
-        font-family: var(--font-display);
-        font-size: 1.1875rem;
-        line-height: 1.25;
-        color: var(--color-text);
-        letter-spacing: -0.02em;
-        margin: 0 0 0.5rem;
-    }
+  .post-card-featured .post-card-media {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    overflow: hidden;
+    background: var(--color-surface-2);
+    position: relative;
+  }
 
-    .post-card:first-child .post-title {
-        font-size: 1.5rem;
-    }
+  .post-card-featured .post-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
 
-    /* Excerpt */
-    .post-excerpt {
-        font-size: 0.84375rem;
-        font-weight: 300;
-        color: var(--color-text-muted);
-        line-height: 1.65;
-        margin: 0;
-        flex: 1;
-    }
+  .post-card-featured:hover .post-card-media img { transform: scale(1.05); }
 
-    /* Meta */
-    .post-meta {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        margin-top: 1.125rem;
-    }
+  /* ─── Regular row cards ─── */
+  .posts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--color-border);
+  }
 
-    .post-avatar {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: var(--color-accent-dim);
-        border: 1px solid var(--color-border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 9px;
-        font-weight: 500;
-        color: var(--color-accent);
-        text-transform: uppercase;
-        flex-shrink: 0;
-    }
+  .post-card {
+    background: var(--color-surface);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: background 0.22s;
+    position: relative;
+  }
 
-    .meta-text {
-        font-size: 0.72rem;
-        color: var(--color-text-faint);
-    }
+  .post-card:hover { background: var(--color-surface-2); }
 
-    .meta-sep {
-        width: 1px;
-        height: 10px;
-        background: var(--color-border-hover);
-        flex-shrink: 0;
-    }
+  .post-card .post-card-media {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    background: var(--color-surface-2);
+    flex-shrink: 0;
+    position: relative;
+  }
 
-    /* ── Empty state ── */
-    .empty-state {
-        grid-column: 1 / -1;
-        background: var(--color-surface);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        gap: 0.875rem;
-        padding: 5rem 2rem;
-    }
+  .post-card .post-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
 
-    .empty-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: var(--color-surface-2);
-        border: 1px solid var(--color-border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--color-text-faint);
-        font-size: 20px;
-        margin-bottom: 0.25rem;
-    }
+  .post-card:hover .post-card-media img { transform: scale(1.06); }
 
-    .empty-title {
-        font-family: var(--font-display);
-        font-size: 1.25rem;
-        color: var(--color-text);
-        letter-spacing: -0.02em;
-    }
+  /* Placeholder for no-image */
+  .media-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--color-text-faint);
+    opacity: 0.18;
+    background: linear-gradient(135deg, var(--color-surface-2) 0%, var(--color-surface) 100%);
+  }
 
-    .empty-sub {
-        font-size: 0.875rem;
-        font-weight: 300;
-        color: var(--color-text-muted);
-        max-width: 26ch;
-        line-height: 1.6;
-    }
+  /* ─── Card body (shared) ─── */
+  .post-card-body {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    flex: 1;
+    position: relative;
+  }
 
-    /* ── Responsive ── */
-    @media (max-width: 960px) {
-        .posts-grid { grid-template-columns: repeat(2, 1fr); }
-        .post-card:first-child { grid-column: span 2; }
-    }
+  .post-card-featured .post-card-body {
+    padding: 2.25rem;
+    justify-content: center;
+  }
 
-    @media (max-width: 580px) {
-        .posts-grid { grid-template-columns: 1fr; border-radius: 12px; }
-        .post-card:first-child { grid-column: span 1; }
-        .blog-header-inner { flex-direction: column; align-items: flex-start; }
-        .blog-header-right { flex-direction: row; }
-    }
+  /* Vertical accent line on featured */
+  .post-card-featured .post-card-body::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 2.25rem;
+    bottom: 2.25rem;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--blog-accent), var(--blog-accent-2));
+    border-radius: 0 3px 3px 0;
+  }
+
+  .post-featured-label {
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blog-accent);
+    margin-bottom: 0.375rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .post-featured-label::before {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--blog-accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.75); }
+  }
+
+  /* Tags */
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 0.25rem;
+  }
+
+  .post-tag {
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blog-accent);
+    background: var(--blog-accent-dim);
+    border: 1px solid rgba(14,116,144,0.18);
+    padding: 2px 9px;
+    border-radius: 4px;
+    transition: all 0.18s;
+  }
+
+  .post-tag:hover {
+    background: var(--blog-accent);
+    color: #ffffff;
+  }
+
+  /* Title */
+  .post-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.22;
+    color: var(--color-text);
+    letter-spacing: -0.025em;
+    margin: 0;
+    transition: color 0.2s;
+  }
+
+  .post-card-featured .post-title { font-size: 1.625rem; }
+
+  .post-card:hover .post-title,
+  .post-card-featured:hover .post-title { color: var(--blog-accent); }
+
+  /* Excerpt */
+  .post-excerpt {
+    font-size: 0.84375rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+    line-height: 1.65;
+    margin: 0;
+    flex: 1;
+  }
+
+  /* Bottom meta */
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .post-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--blog-accent-dim);
+    border: 1px solid rgba(14,116,144,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--blog-accent);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .meta-text {
+    font-size: 0.72rem;
+    color: var(--color-text-faint);
+  }
+
+  .meta-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--color-text-faint);
+    opacity: 0.4;
+    flex-shrink: 0;
+  }
+
+  /* Arrow icon */
+  .post-arrow {
+    margin-left: auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-faint);
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .post-card:hover .post-arrow,
+  .post-card-featured:hover .post-arrow {
+    background: var(--blog-accent);
+    border-color: var(--blog-accent);
+    color: #ffffff;
+    transform: translate(3px, -3px) scale(1.1);
+  }
+
+  /* ─── Hover glow border ─── */
+  .post-card::after,
+  .post-card-featured::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1.5px var(--blog-accent);
+  }
+
+  .post-card:hover::after,
+  .post-card-featured:hover::after { opacity: 0.5; }
+
+  /* ─── Empty state ─── */
+  .empty-state {
+    padding: 6rem 2rem;
+    text-align: center;
+    background: var(--color-surface);
+  }
+
+  .empty-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.12;
+  }
+
+  .empty-title {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-sub {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--color-text-muted);
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 768px) {
+    .post-card-featured { grid-template-columns: 1fr; }
+    .post-card-featured .post-card-media { min-height: 220px; }
+    .post-card-featured .post-card-body::before { display: none; }
+    .posts-row { grid-template-columns: 1fr; }
+    .search-wrap { max-width: 100%; }
+    .blog-toolbar { flex-direction: column; align-items: stretch; }
+  }
 </style>
 
 <div class="container">
 
-    <!-- Header -->
-    <header class="blog-header animate-in">
-        <div class="blog-header-inner">
-            <div>
-                <div class="blog-eyebrow">All posts</div>
-                <h1 class="blog-heading">Thoughts &amp; <em>writing</em></h1>
-            </div>
-            <div class="blog-header-right">
-                <form method="get" class="flex items-center gap-3">
-                    <input type="text" name="search" placeholder="Search posts..." value="{{ search }}" class="input input-bordered" />
-                    <button type="submit" class="btn btn-primary">Search</button>
-                </form>
-                {% if posts %}
-                <span class="post-count">{{ posts|length }} article{% if posts|length != 1 %}s{% endif %}</span>
-                {% endif %}
-            </div>
-        </div>
-    </header>
+  <!-- ═══ HEADER ═══ -->
+  <header class="blog-header animate-in">
+    <div class="blog-eyebrow">All posts</div>
+    <h1 class="blog-heading">
+      <span class="blog-heading-gradient">Thoughts &amp; writing</span>
+    </h1>
+    <p class="blog-sub">Ideas on Django, Python, software craft, and building things that last.</p>
 
-    <!-- Filter bar -->
-    <div class="filter-bar animate-in delay-1">
-        <span class="filter-label">Filter</span>
-        <a href="?" class="filter-pill {% if not request.GET.tag %}active{% endif %}">All</a>
-        <a href="?tag=design"   class="filter-pill {% if request.GET.tag == 'design'   %}active{% endif %}">Design</a>
-        <a href="?tag=django"   class="filter-pill {% if request.GET.tag == 'django'   %}active{% endif %}">Django</a>
-        <a href="?tag=process"  class="filter-pill {% if request.GET.tag == 'process'  %}active{% endif %}">Process</a>
-        <a href="?tag=frontend" class="filter-pill {% if request.GET.tag == 'frontend' %}active{% endif %}">Frontend</a>
-        <a href="?tag=opinion"  class="filter-pill {% if request.GET.tag == 'opinion'  %}active{% endif %}">Opinion</a>
+    <div class="blog-toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <form method="get" style="display:contents;">
+          <input type="text" name="search" placeholder="Search posts…" value="{{ search }}" class="search-input" />
+        </form>
+      </div>
+      <form method="get">
+        {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+        <button type="submit" class="btn-search">Search</button>
+      </form>
+      {% if posts %}
+      <span class="post-count-badge">{{ posts|length }} article{% if posts|length != 1 %}s{% endif %}</span>
+      {% endif %}
     </div>
+  </header>
 
-    <!-- Posts -->
-    <div class="posts-grid animate-in delay-2">
+  <!-- ═══ FILTER BAR ═══ -->
+  <div class="filter-bar animate-in delay-1">
+    <span class="filter-label">Filter by</span>
+    <a href="?"           class="filter-pill {% if not request.GET.tag %}active{% endif %}">All</a>
+    <a href="?tag=django"   class="filter-pill {% if request.GET.tag == 'django'   %}active{% endif %}">Django</a>
+    <a href="?tag=python"   class="filter-pill {% if request.GET.tag == 'python'   %}active{% endif %}">Python</a>
+    <a href="?tag=design"   class="filter-pill {% if request.GET.tag == 'design'   %}active{% endif %}">Design</a>
+    <a href="?tag=frontend" class="filter-pill {% if request.GET.tag == 'frontend' %}active{% endif %}">Frontend</a>
+    <a href="?tag=process"  class="filter-pill {% if request.GET.tag == 'process'  %}active{% endif %}">Process</a>
+    <a href="?tag=opinion"  class="filter-pill {% if request.GET.tag == 'opinion'  %}active{% endif %}">Opinion</a>
+  </div>
 
-        {% for post in posts %}
+  <!-- ═══ POSTS ═══ -->
+  {% if posts %}
+  <div class="posts-list">
 
-        <a href="{% url 'blog_detail' post.slug %}" class="post-card">
+    {% for post in posts %}
 
-            {% if post.featured_image %}
-                <div class="post-card-media"><img src="{{ post.featured_image.url }}" alt="{{ post.title }}"></div>
-            {% else %}
-                <div class="post-card-media post-card-placeholder"><span class="placeholder-glyph">◈</span></div>
-            {% endif %}
-
-            <div class="post-card-content">
-                <div class="post-card-top">
-                    <div class="post-tags">
-                        {% for tag in post.tag_list %}
-                        <span class="post-tag">{{ tag }}</span>
-                        {% endfor %}
-                    </div>
-                    <div class="post-arrow">↗</div>
-                </div>
-
-                <h2 class="post-title">{{ post.title }}</h2>
-                <p class="post-excerpt">{{ post.excerpt|truncatewords:28 }}</p>
-
-                <div class="post-meta">
-                    <div class="post-avatar">{{ post.author.username|first }}</div>
-                    <span class="meta-text">{{ post.author.username }}</span>
-                    <div class="meta-sep"></div>
-                    <span class="meta-text">{{ post.created_at|date:"M Y" }}</span>
-                    {% if post.read_time %}
-                    <span class="meta-text" style="opacity:.45">·</span>
-                    <span class="meta-text">{{ post.read_time }} min</span>
-                    {% endif %}
-                </div>
-            </div>
-
-        </a>
-
-        {% empty %}
-
-        <div class="empty-state">
-            <div class="empty-icon">✦</div>
-            <p class="empty-title">Nothing published yet</p>
-            <p class="empty-sub">Write your first post and start the collection.</p>
-            
+      {% if forloop.first %}
+      <!-- Featured (first post) -->
+      <a href="{% url 'blog:detail' post.slug %}" class="post-card-featured reveal d1">
+        <div class="post-card-media">
+          {% if post.featured_image %}
+            <img src="{{ post.featured_image|absurl:request }}" alt="{{ post.title }}">
+          {% else %}
+            <div class="media-placeholder">◈</div>
+          {% endif %}
         </div>
+        <div class="post-card-body">
+          <span class="post-featured-label">Featured</span>
+          {% if post.tag_list %}
+          <div class="post-tags">
+            {% for tag in post.tag_list %}<span class="post-tag">{{ tag }}</span>{% endfor %}
+          </div>
+          {% endif %}
+          <h2 class="post-title">{{ post.title }}</h2>
+          <p class="post-excerpt">{{ post.excerpt|truncatewords:32 }}</p>
+          <div class="post-meta">
+            <div class="post-avatar">{{ post.author.username|first }}</div>
+            <span class="meta-text">{{ post.author.username }}</span>
+            <span class="meta-dot"></span>
+            <span class="meta-text">{{ post.published_at|date:"M j, Y"|default:post.created_at|date:"M j, Y" }}</span>
+            <div class="post-arrow">↗</div>
+          </div>
+        </div>
+      </a>
 
-        {% endfor %}
+      {% elif forloop.counter|divisibleby:2 or forloop.counter == posts|length %}
+      <!-- Open or close a 2-col row -->
+      {% if forloop.counter == 2 %}<div class="posts-row">{% endif %}
+      <a href="{% url 'blog:detail' post.slug %}" class="post-card reveal d{{ forloop.counter|add:1 }}">
+        <div class="post-card-media">
+          {% if post.featured_image %}
+            <img src="{{ post.featured_image|absurl:request }}" alt="{{ post.title }}">
+          {% else %}
+            <div class="media-placeholder">◈</div>
+          {% endif %}
+        </div>
+        <div class="post-card-body">
+          {% if post.tag_list %}
+          <div class="post-tags">
+            {% for tag in post.tag_list %}<span class="post-tag">{{ tag }}</span>{% endfor %}
+          </div>
+          {% endif %}
+          <h2 class="post-title">{{ post.title }}</h2>
+          <p class="post-excerpt">{{ post.excerpt|truncatewords:22 }}</p>
+          <div class="post-meta">
+            <div class="post-avatar">{{ post.author.username|first }}</div>
+            <span class="meta-text">{{ post.author.username }}</span>
+            <span class="meta-dot"></span>
+            <span class="meta-text">{{ post.published_at|date:"M j, Y"|default:post.created_at|date:"M j, Y" }}</span>
+            <div class="post-arrow">↗</div>
+          </div>
+        </div>
+      </a>
+      {% if forloop.counter|divisibleby:2 and not forloop.last %}</div><div class="posts-row">{% endif %}
+      {% if forloop.last %}</div>{% endif %}
 
+      {% else %}
+      {% if forloop.counter == 2 %}<div class="posts-row">{% endif %}
+      <a href="{% url 'blog:detail' post.slug %}" class="post-card reveal d{{ forloop.counter|add:1 }}">
+        <div class="post-card-media">
+          {% if post.featured_image %}
+            <img src="{{ post.featured_image|absurl:request }}" alt="{{ post.title }}">
+          {% else %}
+            <div class="media-placeholder">◈</div>
+          {% endif %}
+        </div>
+        <div class="post-card-body">
+          {% if post.tag_list %}
+          <div class="post-tags">
+            {% for tag in post.tag_list %}<span class="post-tag">{{ tag }}</span>{% endfor %}
+          </div>
+          {% endif %}
+          <h2 class="post-title">{{ post.title }}</h2>
+          <p class="post-excerpt">{{ post.excerpt|truncatewords:22 }}</p>
+          <div class="post-meta">
+            <div class="post-avatar">{{ post.author.username|first }}</div>
+            <span class="meta-text">{{ post.author.username }}</span>
+            <span class="meta-dot"></span>
+            <span class="meta-text">{{ post.published_at|date:"M j, Y"|default:post.created_at|date:"M j, Y" }}</span>
+            <div class="post-arrow">↗</div>
+          </div>
+        </div>
+      </a>
+      {% endif %}
+
+    {% endfor %}
+
+  </div>
+
+  {% else %}
+  <div class="posts-list reveal d1">
+    <div class="empty-state">
+      <div class="empty-icon">✦</div>
+      <p class="empty-title">Nothing published yet</p>
+      <p class="empty-sub">Write your first post and start the collection.</p>
     </div>
+  </div>
+  {% endif %}
 
 </div>
+
+<script>
+  // ─── Scroll-reveal via IntersectionObserver ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
 
 {% endblock %}

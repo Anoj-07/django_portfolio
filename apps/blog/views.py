@@ -43,7 +43,7 @@ def blog_detail(request, slug):
             comment.post = post
             comment.save()
 
-            return redirect('blog_detail', slug=slug)
+            return redirect('blog:detail', slug=slug)
 
     else:
         comment_form = BlogCommentForm()

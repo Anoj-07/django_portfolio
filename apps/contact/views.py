@@ -7,16 +7,21 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.urls import reverse_lazy
 from django.contrib import messages
-from .models import ContactMessage, Newsletter
+from .models import ContactMessage
 from .forms import ContactMessageForm, NewsletterForm
+
+
+def _rate_limited_response(request):
+    return render(request, '429.html', status=429)
 
 
 class ContactCreateView(CreateView):
     model         = ContactMessage
     form_class    = ContactMessageForm
-    template_name = 'contact/contact_form.html'   # ← your contact page
+    template_name = 'contact/contact_form.html'
     success_url   = reverse_lazy('contact:success')
 
+  
     def form_valid(self, form):
         response = super().form_valid(form)
         messages.success(self.request, 'Your message has been sent successfully!')
@@ -28,7 +33,6 @@ class ContactCreateView(CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # Mirror the homepage logic: prefer a specific username, fallback to first active user
         from django.contrib.auth.models import User
         from apps.users.models import UserProfile
 
@@ -40,21 +44,16 @@ class ContactCreateView(CreateView):
         if about_user:
             profile = UserProfile.objects.get_or_create(user=about_user)[0]
 
-        # Provide contact details to the template with sensible fallbacks
-        contact_email = about_user.email if about_user and about_user.email else ''
-        contact_phone = profile.phone if profile and profile.phone else ''
-        contact_location = profile.location if profile and profile.location else ''
-
         context.update({
-            'contact_email': contact_email,
-            'contact_phone': contact_phone,
-            'contact_location': contact_location,
+            'contact_email':    about_user.email if about_user and about_user.email else '',
+            'contact_phone':    profile.phone if profile and profile.phone else '',
+            'contact_location': profile.location if profile and profile.location else '',
         })
         return context
 
 
 def contact_success(request):
-    return render(request, 'contact/contact_success.html')  # ← was wrong template
+    return render(request, 'contact/contact_success.html')
 
 
 @require_POST
@@ -68,7 +67,7 @@ def subscribe_newsletter(request):
 
 class MessageListView(LoginRequiredMixin, ListView):
     model               = ContactMessage
-    template_name       = 'contact/message_list.html'  # ← was wrong template
+    template_name       = 'contact/message_list.html'
     context_object_name = 'contact_messages'
     paginate_by         = 20
 

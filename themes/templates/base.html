@@ -1,6 +1,6 @@
 {% load static tailwind_tags %}
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
     <title>{% block title %}Portfolio{% endblock %}</title>
     <meta charset="UTF-8">
@@ -22,34 +22,39 @@
 
         * { box-sizing: border-box; }
 
-        [data-theme="dark"] {
-            --color-bg: #0c0c0e;
-            --color-surface: #111114;
-            --color-surface-2: #18181d;
-            --color-border: rgba(255,255,255,0.07);
-            --color-border-hover: rgba(255,255,255,0.14);
-            --color-text: #f0ede8;
-            --color-text-muted: rgba(240,237,232,0.5);
-            --color-text-faint: rgba(240,237,232,0.28);
-            --color-accent: #c9a96e;
-            --color-accent-dim: rgba(201,169,110,0.12);
-            --color-accent-glow: rgba(201,169,110,0.06);
-            --gradient-hero: linear-gradient(160deg, #0c0c0e 0%, #14101a 50%, #0c0c0e 100%);
+        /* ── Squilla palette: Teal Blue · Moonstone · Powder Blue · Magic Mint · White Smoke ── */
+        [data-theme="light"] {
+            --color-bg:           #f4f8f9;          /* White Smoke / soft blue-white */
+            --color-surface:      #ffffff;
+            --color-surface-2:    #eaf4f6;          /* Powder Blue tint */
+            --color-border:       rgba(14,116,144,0.10);
+            --color-border-hover: rgba(14,116,144,0.22);
+            --color-text:         #0b2b30;          /* deep teal-navy */
+            --color-text-muted:   rgba(11,43,48,0.58);
+            --color-text-faint:   rgba(11,43,48,0.34);
+            --color-accent:       #0e7490;          /* Teal Blue */
+            --color-accent-2:     #73a5c6;          /* Moonstone Blue */
+            --color-mint:         #9eecd1;          /* Magic Mint */
+            --color-accent-dim:   rgba(14,116,144,0.08);
+            --color-accent-glow:  rgba(14,116,144,0.14);
+            --gradient-hero: linear-gradient(160deg,#f4f8f9 0%,#e2f3f7 50%,#f4f8f9 100%);
         }
 
-        [data-theme="light"] {
-            --color-bg: #faf9f7;
-            --color-surface: #ffffff;
-            --color-surface-2: #f3f1ed;
-            --color-border: rgba(0,0,0,0.08);
-            --color-border-hover: rgba(0,0,0,0.15);
-            --color-text: #1a1814;
-            --color-text-muted: rgba(26,24,20,0.5);
-            --color-text-faint: rgba(26,24,20,0.3);
-            --color-accent: #a0742c;
-            --color-accent-dim: rgba(160,116,44,0.10);
-            --color-accent-glow: rgba(160,116,44,0.05);
-            --gradient-hero: linear-gradient(160deg, #faf9f7 0%, #f0ece4 50%, #faf9f7 100%);
+        [data-theme="dark"] {
+            --color-bg:           #071c20;          /* deep teal-black */
+            --color-surface:      #0c2630;
+            --color-surface-2:    #112f39;
+            --color-border:       rgba(115,165,198,0.11);   /* Moonstone */
+            --color-border-hover: rgba(115,165,198,0.22);
+            --color-text:         #dff0f2;
+            --color-text-muted:   rgba(223,240,242,0.56);
+            --color-text-faint:   rgba(223,240,242,0.30);
+            --color-accent:       #2dd4bf;          /* bright teal */
+            --color-accent-2:     #73a5c6;          /* Moonstone */
+            --color-mint:         #9eecd1;          /* Magic Mint */
+            --color-accent-dim:   rgba(45,212,191,0.10);
+            --color-accent-glow:  rgba(45,212,191,0.08);
+            --gradient-hero: linear-gradient(160deg,#071c20 0%,#0e2e36 50%,#071c20 100%);
         }
 
         body {
@@ -98,8 +103,8 @@
         .nav-inner {
             max-width: 1100px;
             margin: 0 auto;
-            padding: 0 2rem;
-            height: 64px;
+            padding: 0 1.5rem;
+            height: 56px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -184,7 +189,7 @@
             font-weight: 400;
             letter-spacing: 0.03em;
             background: var(--color-accent);
-            color: #0c0c0e;
+            color: #fff;
             border: none;
             border-radius: 8px;
             padding: 7px 18px;
@@ -230,7 +235,7 @@
         .mobile-menu {
             display: none;
             position: fixed;
-            top: 64px;
+            top: 56px;
             left: 0;
             right: 0;
             bottom: 0;
@@ -273,12 +278,12 @@
         .container {
             max-width: 1100px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 1.5rem;
         }
 
         /* ─── Hero block (default content) ─── */
         .hero-section {
-            padding: 7rem 0 5rem;
+            padding: 4.5rem 0 3rem;
             position: relative;
         }
 
@@ -373,22 +378,22 @@
         /* ─── Stats row ─── */
         .stats-row {
             display: flex;
-            gap: 3rem;
-            padding: 3rem 0;
+            gap: 2.5rem;
+            padding: 1.75rem 0;
             border-top: 1px solid var(--color-border);
             border-bottom: 1px solid var(--color-border);
-            margin: 3rem 0;
+            margin: 2rem 0;
         }
 
         .stat-item {}
         .stat-number {
             font-family: var(--font-display);
-            font-size: 2rem;
-            color: var(--color-text);
+            font-size: 1.75rem;
+            color: var(--color-accent);
             letter-spacing: -0.03em;
         }
         .stat-label {
-            font-size: 0.8125rem;
+            font-size: 0.75rem;
             color: var(--color-text-faint);
             letter-spacing: 0.04em;
             text-transform: uppercase;
@@ -472,7 +477,7 @@
         .card-item:hover .card-arrow {
             background: var(--color-accent);
             border-color: var(--color-accent);
-            color: #0c0c0e;
+            color: #fff;
             transform: translate(2px, -2px);
         }
 
@@ -512,7 +517,7 @@
         /* ─── Footer ─── */
         .site-footer {
             border-top: 1px solid var(--color-border);
-            margin-top: 6rem;
+            margin-top: 4rem;
             position: relative;
             z-index: 1;
         }
@@ -520,7 +525,7 @@
         .footer-inner {
             max-width: 1100px;
             margin: 0 auto;
-            padding: 3rem 2rem 2.5rem;
+            padding: 2.25rem 1.5rem 1.75rem;
         }
 
         .footer-top {
@@ -528,10 +533,10 @@
             justify-content: space-between;
             align-items: flex-start;
             flex-wrap: wrap;
-            gap: 2rem;
-            padding-bottom: 2.5rem;
+            gap: 1.5rem;
+            padding-bottom: 1.75rem;
             border-bottom: 1px solid var(--color-border);
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
 
         .footer-brand {}
@@ -663,7 +668,9 @@
                 <a href="/projects/" class="nav-link">Projects</a>
                 <a href="/blog/" class="nav-link">Blog</a>
                 <a href="/contact/" class="nav-link">Contact</a>
-                <a href="/admin/" class="nav-link">Admin</a>
+                {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}" class="nav-link">Admin</a>
+                {% endif %}
             </div>
 
             <div class="nav-actions">
@@ -840,7 +847,7 @@
             iconLight.style.display = isDark ? 'none' : 'block';
         }
 
-        const saved = localStorage.getItem('theme') || 'dark';
+        const saved = localStorage.getItem('theme') || 'light';
         setTheme(saved);
 
         toggle.addEventListener('click', () => {

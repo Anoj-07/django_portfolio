@@ -66,6 +66,17 @@ DATABASES = {
     )
 }
 
+# ── Cache (DatabaseCache — persists rate-limit counters across restarts) ─────
+# Run `python manage.py createcachetable` once after first deploy (in render.yaml).
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'django_cache',
+        'TIMEOUT': 3600,
+        'OPTIONS': {'MAX_ENTRIES': 5000},
+    }
+}
+
 # ── Static files via WhiteNoise ───────────────────────────────────────────────
 # STATIC_ROOT is set in base.py; WhiteNoise middleware is already first in MIDDLEWARE.
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
