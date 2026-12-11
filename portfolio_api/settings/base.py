@@ -135,8 +135,8 @@ TAILWIND_APP_NAME = 'themes'
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 # Ensure logs directory exists
 LOGS_ROOT = BASE_DIR / 'logs'
