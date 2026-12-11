@@ -1,117 +1,239 @@
 
-"""Production settings for Render deployment.
+"""
+Production settings for Django deployment on Vercel.
 
-Set these environment variables in Render's dashboard:
-  DJANGO_ENV=pro
-  DJANGO_SECRET_KEY=<generate a strong random key>
-  DJANGO_ALLOWED_HOSTS=your-app.onrender.com
-  CSRF_TRUSTED_ORIGINS=https://your-app.onrender.com
-  DATABASE_URL=<Neon PostgreSQL connection string>
-  ADMIN_URL=<secret-path>/
+Required environment variables:
+
+DJANGO_ENV=pro
+DJANGO_SECRET_KEY=your-strong-secret-key
+DATABASE_URL=your-neon-postgresql-connection-string
+
+Optional environment variables:
+
+DJANGO_ALLOWED_HOSTS=your-project.vercel.app
+CSRF_TRUSTED_ORIGINS=https://your-project.vercel.app
+ADMIN_URL=your-secret-admin-path/
 """
 
 from .base import *
+
 import os
 import dj_database_url
 
-# ── Core ──────────────────────────────────────────────────────────────────────
+
+# ============================================================
+# CORE SETTINGS
+# ============================================================
+
 DEBUG = False
 
-SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+
+
+# ============================================================
+# ALLOWED HOSTS
+# ============================================================
 
 ALLOWED_HOSTS = [
-    h.strip()
-    for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
-    if h.strip()
+    "anojrawal.com.np",
+    "www.anojrawal.com.np",
 ]
 
-# ── HTTPS / SSL ───────────────────────────────────────────────────────────────
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT = True
+# Additional domains from environment variables
+ALLOWED_HOSTS += [
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS", ""
+    ).split(",")
+    if host.strip()
+]
 
-SECURE_HSTS_SECONDS = 31_536_000
-SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-SECURE_HSTS_PRELOAD = True
+# Automatically allow Vercel deployment domains
+for variable in [
+    "VERCEL_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+]:
+    domain = os.environ.get(variable)
 
-# ── Cookies ──────────────────────────────────────────────────────────────────
-SESSION_COOKIE_SECURE = True
-SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = 'Lax'
-SESSION_COOKIE_NAME = 'sid'
+    if domain:
+        ALLOWED_HOSTS.append(domain)
 
-CSRF_COOKIE_SECURE = True
-CSRF_COOKIE_HTTPONLY = True
-CSRF_COOKIE_SAMESITE = 'Lax'
-CSRF_COOKIE_NAME = 'csrftoken'
+# Remove duplicates
+ALLOWED_HOSTS = list(set(ALLOWED_HOSTS))
+
+
+# ============================================================
+# CSRF TRUSTED ORIGINS
+# ============================================================
 
 CSRF_TRUSTED_ORIGINS = [
-    o.strip()
-    for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
-    if o.strip()
+    "https://anojrawal.com.np",
+    "https://www.anojrawal.com.np",
 ]
 
-# ── Response headers ─────────────────────────────────────────────────────────
-X_FRAME_OPTIONS = 'DENY'
-SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+CSRF_TRUSTED_ORIGINS += [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS", ""
+    ).split(",")
+    if origin.strip()
+]
 
-# ── Database (Neon PostgreSQL) ────────────────────────────────────────────────
-DATABASE_URL = os.environ.get('DATABASE_URL')
+CSRF_TRUSTED_ORIGINS = list(
+    set(CSRF_TRUSTED_ORIGINS)
+)
+
+
+# ============================================================
+# HTTPS / SSL SECURITY
+# ============================================================
+
+SECURE_PROXY_SSL_HEADER = (
+    "HTTP_X_FORWARDED_PROTO",
+    "https",
+)
+
+SECURE_SSL_REDIRECT = True
+
+SECURE_HSTS_SECONDS = 31536000
+
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+SECURE_HSTS_PRELOAD = True
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+SECURE_REFERRER_POLICY = (
+    "strict-origin-when-cross-origin"
+)
+
+X_FRAME_OPTIONS = "DENY"
+
+
+# ============================================================
+# SESSION COOKIE SECURITY
+# ============================================================
+
+SESSION_COOKIE_SECURE = True
+
+SESSION_COOKIE_HTTPONLY = True
+
+SESSION_COOKIE_SAMESITE = "Lax"
+
+SESSION_COOKIE_NAME = "sid"
+
+
+# ============================================================
+# CSRF COOKIE SECURITY
+# ============================================================
+
+CSRF_COOKIE_SECURE = True
+
+CSRF_COOKIE_HTTPONLY = True
+
+CSRF_COOKIE_SAMESITE = "Lax"
+
+CSRF_COOKIE_NAME = "csrftoken"
+
+
+# ============================================================
+# DATABASE - NEON POSTGRESQL
+# ============================================================
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
 if not DATABASE_URL:
-    raise ValueError("DATABASE_URL is missing from environment variables.")
+    raise ValueError(
+        "DATABASE_URL is missing from environment variables."
+    )
 
 DATABASES = {
-    'default': dj_database_url.parse(
+    "default": dj_database_url.parse(
         DATABASE_URL,
-        conn_max_age=600,
+        conn_max_age=0,
         conn_health_checks=True,
         ssl_require=True,
     )
 }
 
-# ── Cache (DatabaseCache) ─────────────────────────────────────────────────────
+
+# ============================================================
+# CACHE
+# ============================================================
+
+# LocMemCache is suitable for basic caching in serverless
+# environments, but is not shared between Vercel instances.
+
 CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
-        'LOCATION': 'django_cache',
-        'TIMEOUT': 3600,
-        'OPTIONS': {'MAX_ENTRIES': 5000},
+    "default": {
+        "BACKEND": (
+            "django.core.cache.backends.locmem.LocMemCache"
+        ),
+        "LOCATION": "django-portfolio-cache",
+        "TIMEOUT": 3600,
+        "OPTIONS": {
+            "MAX_ENTRIES": 1000,
+        },
     }
 }
 
-# ── Static files via WhiteNoise ───────────────────────────────────────────────
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-# ── Media files ──────────────────────────────────────────────────────────────
-# Render's free tier has ephemeral disk.
-# Use Cloudinary or AWS S3 for persistent user-uploaded files.
+# ============================================================
+# STATIC FILES - WHITENOISE
+# ============================================================
 
-# ── Logging: console only ────────────────────────────────────────────────────
+STATIC_URL = "/static/"
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STATICFILES_STORAGE = (
+    "whitenoise.storage.CompressedManifestStaticFilesStorage"
+)
+
+
+# ============================================================
+# MEDIA FILES
+# ============================================================
+
+# Vercel serverless filesystem is not persistent.
+# Use Cloudinary or AWS S3 for persistent media uploads.
+
+
+# ============================================================
+# PRODUCTION LOGGING
+# ============================================================
+
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '%(asctime)s [%(levelname)s] %(name)s: %(message)s'
+    "version": 1,
+    "disable_existing_loggers": False,
+
+    "formatters": {
+        "verbose": {
+            "format": (
+                "%(asctime)s [%(levelname)s] "
+                "%(name)s: %(message)s"
+            ),
         },
     },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'verbose',
+
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
         },
     },
-    'loggers': {
-        'django': {
-            'handlers': ['console'],
-            'level': 'WARNING',
-            'propagate': False,
+
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
         },
-        'portfolio': {
-            'handlers': ['console'],
-            'level': 'INFO',
-            'propagate': False,
+
+        "portfolio": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
         },
     },
 }
