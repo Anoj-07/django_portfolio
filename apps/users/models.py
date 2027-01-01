@@ -1,3 +1,5 @@
+import re
+
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -34,7 +36,9 @@ class UserProfile(models.Model):
     def skill_list(self):
         if not self.skills:
             return []
-        return [skill.strip() for skill in self.skills.split(',') if skill.strip()]
+        # Accept commas or one-per-line, with or without pasted bullet points.
+        skills = (skill.strip(' \t•-') for skill in re.split(r'[,\r\n]+', self.skills))
+        return [skill for skill in skills if skill]
     
     def save(self, *args, **kwargs):
         if not self.pk:

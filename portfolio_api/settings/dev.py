@@ -8,7 +8,7 @@ import os
 import socket
 from pathlib import Path
 from dotenv import load_dotenv
-from urllib.parse import urlparse, parse_qsl
+import dj_database_url
 
 # Project root directory
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -42,26 +42,19 @@ INTERNAL_IPS = [
 
 
 # =====================================================
-# NEON POSTGRESQL DATABASE CONFIGURATION
+# DATABASE: DATABASE_URL from .env (Neon), else local SQLite
 # =====================================================
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
-    raise ValueError("DATABASE_URL is not configured in .env")
+    DATABASE_URL = f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
 
-tmpPostgres = urlparse(DATABASE_URL)
-
+# The engine (Postgres or SQLite) is chosen from the URL scheme.
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": tmpPostgres.path.lstrip("/"),
-        "USER": tmpPostgres.username,
-        "PASSWORD": tmpPostgres.password,
-        "HOST": tmpPostgres.hostname,
-        "PORT": tmpPostgres.port or 5432,
-        "OPTIONS": dict(parse_qsl(tmpPostgres.query)),
-        "CONN_MAX_AGE": 60,
-        "CONN_HEALTH_CHECKS": True,
-    }
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=60,
+        conn_health_checks=True,
+    )
 }

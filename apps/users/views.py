@@ -3,6 +3,8 @@ from django.views.generic import DetailView, UpdateView, TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from django.urls import reverse_lazy
+from apps.blog.models import BlogPost
+from apps.projects.models import Project
 from .models import UserProfile
 from .forms import UserForm, UserProfileForm
 
@@ -17,13 +19,9 @@ class HomePageView(TemplateView):
             about_user = User.objects.filter(is_active=True).first()
 
         profile = None
-        project_count = 0
-        blog_count = 0
 
         if about_user:
             profile = UserProfile.objects.get_or_create(user=about_user)[0]
-            project_count = getattr(about_user, 'projects', []).count() if hasattr(about_user, 'projects') else 0
-            blog_count = about_user.blog_posts.filter(status='published').count() if hasattr(about_user, 'blog_posts') else 0
 
         skills = profile.skill_list if profile and profile.skill_list else [
             'Django',
@@ -47,8 +45,8 @@ class HomePageView(TemplateView):
             'profile': profile,
             'skills': skills,
             'display_name': display_name,
-            'project_count': project_count,
-            'blog_count': blog_count,
+            'recent_projects': Project.objects.order_by('-created_at')[:3],
+            'recent_posts': BlogPost.objects.filter(status='published')[:3],
         })
         return context
 

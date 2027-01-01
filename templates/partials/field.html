@@ -1,0 +1,6 @@
+{# Usage: {% include "partials/field.html" with field=form.name label="Name" note="optional" %} #}
+<div class="field">
+  <label for="{{ field.id_for_label }}">{{ label }}{% if note %} <span>({{ note }})</span>{% endif %}</label>
+  {{ field }}
+  {{ field.errors }}
+</div>

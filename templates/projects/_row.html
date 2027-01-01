@@ -1,0 +1,9 @@
+{% load split_filters %}
+<li class="row">
+  <div class="row-text">
+    <h3 class="row-title"><a href="{% url 'projects:detail' project.slug %}">{{ project.title }}</a></h3>
+    <p class="row-summary">{{ project.short_description|truncatewords:28 }}</p>
+    <p class="row-meta">{{ project.get_status_display }}, {{ project.start_date|date:"Y" }}{% if project.technology_list %}<br>{{ project.technology_list|slice:":4"|join:", " }}{% endif %}</p>
+  </div>
+  {% if project.thumbnail %}<img class="row-thumb" src="{{ project.thumbnail|absurl:request }}" alt="" loading="lazy">{% endif %}
+</li>

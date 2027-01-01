@@ -1,0 +1,11 @@
+{% load split_filters %}
+<li class="row">
+  <div class="row-text">
+    <h3 class="row-title"><a href="{% url 'blog:detail' post.slug %}">{{ post.title }}</a></h3>
+    {% if post.excerpt %}<p class="row-summary">{{ post.excerpt|truncatewords:28 }}</p>{% endif %}
+    {% with published=post.published_at|default:post.created_at %}
+    <p class="row-meta"><time datetime="{{ published|date:'Y-m-d' }}">{{ published|date:"F j, Y" }}</time></p>
+    {% endwith %}
+  </div>
+  {% if post.featured_image %}<img class="row-thumb" src="{{ post.featured_image|absurl:request }}" alt="" loading="lazy">{% endif %}
+</li>

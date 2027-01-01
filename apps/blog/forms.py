@@ -21,7 +21,7 @@ class BlogCommentForm(forms.ModelForm):
         model = BlogComment
         fields = ['author', 'email', 'content']
         widgets = {
-            'author': forms.TextInput(attrs={'class': 'input input-bordered w-full', 'placeholder': 'Your Name'}),
-            'email': forms.EmailInput(attrs={'class': 'input input-bordered w-full', 'placeholder': 'Your Email'}),
-            'content': forms.Textarea(attrs={'class': 'textarea textarea-bordered w-full h-32', 'placeholder': 'Your Comment'}),
+            'author': forms.TextInput(attrs={'autocomplete': 'name'}),
+            'email': forms.EmailInput(attrs={'autocomplete': 'email'}),
+            'content': forms.Textarea(attrs={'rows': 5}),
         }

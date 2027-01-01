@@ -1,3 +1,6 @@
+from collections import Counter
+
+from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.db.models import Q
@@ -5,8 +8,20 @@ from .models import BlogPost
 from .forms import BlogPostForm, BlogCommentForm
 
 
+def popular_topics(posts, limit=8):
+    """Most used tags across the given posts, ignoring differences in case."""
+    counts = Counter()
+    labels = {}
+    for post in posts:
+        for tag in post.tag_list:
+            counts[tag.lower()] += 1
+            labels.setdefault(tag.lower(), tag)
+    return [labels[key] for key, _ in counts.most_common(limit)]
+
+
 def blog_list(request):
     posts = BlogPost.objects.filter(status='published')
+    topics = popular_topics(posts.only('tags'))
 
     # Filters
     tag = request.GET.get('tag')
@@ -26,6 +41,7 @@ def blog_list(request):
         'posts': posts,
         'search': search or '',
         'selected_tag': tag or '',
+        'topics': topics,
     }
     return render(request, 'blog/blog_list.html', context)
 
@@ -42,6 +58,7 @@ def blog_detail(request, slug):
             comment = comment_form.save(commit=False)
             comment.post = post
             comment.save()
+            messages.success(request, 'Thanks for your comment. It will appear here once it has been approved.')
 
             return redirect('blog:detail', slug=slug)
 

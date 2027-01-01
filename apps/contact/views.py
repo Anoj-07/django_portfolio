@@ -21,12 +21,6 @@ class ContactCreateView(CreateView):
     template_name = 'contact/contact_form.html'
     success_url   = reverse_lazy('contact:success')
 
-  
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        messages.success(self.request, 'Your message has been sent successfully!')
-        return response
-
     def form_invalid(self, form):
         messages.error(self.request, 'Please fix the errors below and try again.')
         return super().form_invalid(form)
