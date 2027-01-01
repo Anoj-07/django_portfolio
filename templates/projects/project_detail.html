@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load split_filters clean_html %}
+{% load clean_html %}
 
 {% block title %}{{ project.title }} | {{ site_name }}{% endblock %}
 {% block description %}{{ project.short_description|truncatechars:155 }}{% endblock %}
@@ -31,25 +31,7 @@
     </dl>
 
     <div>
-      {% if project.featured_image %}
-      <div class="figure"><img src="{{ project.featured_image|absurl:request }}" alt="{{ project.title }}"></div>
-      {% endif %}
-
       <div class="prose">{{ project.description|clean_html }}</div>
-
-      {% if images %}
-      <section class="subsection">
-        <h2>Screenshots</h2>
-        <div class="gallery">
-          {% for item in images %}
-          <figure>
-            <img src="{{ item.image|absurl:request }}" alt="{{ item.caption|default:project.title }}" loading="lazy">
-            {% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}
-          </figure>
-          {% endfor %}
-        </div>
-      </section>
-      {% endif %}
     </div>
   </div>
 </article>

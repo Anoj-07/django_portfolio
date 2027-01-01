@@ -41,11 +41,6 @@ class ProjectDetailView(DetailView):
     template_name = 'projects/project_detail.html'
     context_object_name = 'project'
     slug_field = 'slug'
-    
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['images'] = self.object.images.all()
-        return context
 
 
 class ProjectCreateView(LoginRequiredMixin, CreateView):

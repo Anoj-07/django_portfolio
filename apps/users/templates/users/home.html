@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load split_filters %}
 
 {% block title %}{{ display_name }}, software developer{% endblock %}
 
@@ -15,9 +14,6 @@
       <a href="{% url 'contact:form' %}" class="button button-quiet">Get in touch</a>
     </div>
   </div>
-  {% if profile.avatar and profile.avatar.name != "avatars/default.jpg" %}
-  <img class="avatar" src="{{ profile.avatar|absurl:request }}" alt="{{ display_name }}">
-  {% endif %}
 </section>
 
 {% include "resume/_section.html" with kind="experience" title="Experience" entries=experience can_edit=can_edit_resume %}
@@ -27,7 +23,7 @@
   <h2>Projects</h2>
   <div>
     <ul class="rows rows-plain">
-      {% for project in recent_projects %}{% include "projects/_row.html" with plain=True %}{% endfor %}
+      {% for project in recent_projects %}{% include "projects/_row.html" %}{% endfor %}
     </ul>
     <p class="more"><a href="{% url 'projects:list' %}">All projects</a></p>
   </div>
@@ -50,7 +46,7 @@
   <h2>Blog</h2>
   <div>
     <ul class="rows rows-plain">
-      {% for post in recent_posts %}{% include "blog/_row.html" with plain=True %}{% endfor %}
+      {% for post in recent_posts %}{% include "blog/_row.html" %}{% endfor %}
     </ul>
     <p class="more"><a href="{% url 'blog:list' %}">All posts</a></p>
   </div>

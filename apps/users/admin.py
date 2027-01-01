@@ -11,7 +11,7 @@ class UserProfileAdmin(ModelAdmin):
     readonly_fields = ('created_at', 'updated_at')
     fieldsets = (
         ('User', {'fields': ('user',)}),
-        ('Personal Info', {'fields': ('bio', 'avatar', 'phone', 'location')}),
+        ('Personal Info', {'fields': ('bio', 'phone', 'location')}),
         ('Public Profile', {'fields': ('display_name',)}),
         ('Professional', {'fields': ('experience_years', 'skills')}),
         ('Social Links', {'fields': ('website', 'github_url', 'linkedin_url', 'twitter_url')}),

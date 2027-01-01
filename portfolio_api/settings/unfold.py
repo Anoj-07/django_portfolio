@@ -1,10 +1,15 @@
 """Look and sidebar of the admin (django-unfold)."""
-from django.urls import reverse_lazy
+from django.urls import reverse
 
 
 def _list(model):
-    """Address of an admin list. Looked up by name, so a custom ADMIN_URL works."""
-    return reverse_lazy(f"admin:{model}_changelist")
+    """Link to an admin list. Looked up by name, so a custom ADMIN_URL works.
+
+    Returns a function that Unfold calls when it draws the sidebar. Don't use
+    reverse_lazy here: Vercel prints every setting during the build, which would
+    load the site's URLs before Django is ready and stop the deploy.
+    """
+    return lambda request: reverse(f"admin:{model}_changelist")
 
 
 UNFOLD = {

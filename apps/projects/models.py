@@ -15,7 +15,8 @@ class Project(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='projects')
     description = models.TextField()
     short_description = models.CharField(max_length=500)
-    thumbnail = models.ImageField(upload_to='projects/')
+    # Pictures aren't shown on the site: Vercel can't store uploads.
+    thumbnail = models.ImageField(upload_to='projects/', blank=True)
     featured_image = models.ImageField(upload_to='projects/', blank=True, null=True)
     
     technologies = models.CharField(max_length=300, help_text="Comma-separated list")

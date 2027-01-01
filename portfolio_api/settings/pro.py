@@ -194,9 +194,16 @@ STATIC_URL = "/static/"
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-STATICFILES_STORAGE = (
-    "whitenoise.storage.CompressedManifestStaticFilesStorage"
-)
+# Puts a fingerprint in each file name, so browsers load new styles right after a
+# deploy instead of an old saved copy. (STATICFILES_STORAGE, used here before, has
+# been ignored since Django 5.1.)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+
+# If a file is missing from the list, use its plain name rather than failing the page.
+WHITENOISE_MANIFEST_STRICT = False
 
 
 # ============================================================

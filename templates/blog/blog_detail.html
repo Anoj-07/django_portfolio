@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load split_filters %}
 
 {% block title %}{{ post.title }} | {{ site_name }}{% endblock %}
 {% block description %}{{ post.excerpt|default:post.title|truncatechars:155 }}{% endblock %}
@@ -24,10 +23,6 @@
     </dl>
 
     <div>
-      {% if post.featured_image %}
-      <div class="figure"><img src="{{ post.featured_image|absurl:request }}" alt=""></div>
-      {% endif %}
-
       <div class="prose">{{ post.content|linebreaks }}</div>
 
       <section class="subsection" id="comments">

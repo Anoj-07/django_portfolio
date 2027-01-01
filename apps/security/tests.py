@@ -102,6 +102,18 @@ class FormTests(TestCase):
 
 
 class SettingsTests(SimpleTestCase):
+    def test_settings_can_be_printed_before_django_is_ready(self):
+        """Vercel does this during the build, and stops the deploy if it fails."""
+        result = subprocess.run(
+            [sys.executable, '-c',
+             'import json; from django.conf import settings as s; '
+             'print(len(json.dumps({k: getattr(s, k) for k in dir(s) if k.isupper()}, default=str)))'],
+            cwd=settings.BASE_DIR, capture_output=True, text=True,
+            env={**os.environ, 'DJANGO_SETTINGS_MODULE': 'portfolio_api.settings', 'VERCEL': '1',
+                 'DJANGO_SECRET_KEY': 'k' * 60, 'DATABASE_URL': 'postgresql://localhost/x'},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def load(self, **env):
         clean = {k: v for k, v in os.environ.items() if k not in ('DJANGO_ENV', 'DJANGO_SETTINGS_MODULE', 'VERCEL')}
         return subprocess.run(

@@ -12,7 +12,7 @@ class BlogPostAdmin(ModelAdmin):
     date_hierarchy = 'created_at'
     fieldsets = (
         ('Post Info', {'fields': ('title', 'slug', 'author')}),
-        ('Content', {'fields': ('excerpt', 'content', 'featured_image')}),
+        ('Content', {'fields': ('excerpt', 'content')}),
         ('Meta', {'fields': ('tags', 'status', 'published_at')}),
         ('Timestamps', {'fields': ('created_at', 'updated_at'), 'classes': ('collapse',)}),
     )
