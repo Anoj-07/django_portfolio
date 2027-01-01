@@ -12,7 +12,7 @@
     });
   }, { rootMargin: '0px 0px -8% 0px' });
 
-  const selector = '.split > h2, .row, .skills li, .more, .facts > div, .subsection, .split .actions';
+  const selector = '.split > h2, .row, .entry, .more, .facts > div, .subsection, .split .actions';
   document.querySelectorAll(selector).forEach((element) => {
     if (element.getBoundingClientRect().top < innerHeight) return;
     element.classList.add('reveal');

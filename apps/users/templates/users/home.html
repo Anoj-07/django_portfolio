@@ -20,24 +20,37 @@
   {% endif %}
 </section>
 
+{% include "resume/_section.html" with kind="experience" title="Experience" entries=experience can_edit=can_edit_resume %}
+
 {% if recent_projects %}
 <section class="split">
   <h2>Projects</h2>
   <div>
-    <ul class="rows">
-      {% for project in recent_projects %}{% include "projects/_row.html" %}{% endfor %}
+    <ul class="rows rows-plain">
+      {% for project in recent_projects %}{% include "projects/_row.html" with plain=True %}{% endfor %}
     </ul>
     <p class="more"><a href="{% url 'projects:list' %}">All projects</a></p>
   </div>
 </section>
 {% endif %}
 
+{% include "resume/_section.html" with kind="education" title="Education" entries=education can_edit=can_edit_resume %}
+
+{% if skills %}
+<section class="split">
+  <h2>Skills</h2>
+  <ul class="skills">
+    {% for skill in skills %}<li>{{ skill }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {% if recent_posts %}
 <section class="split">
-  <h2>Writing</h2>
+  <h2>Blog</h2>
   <div>
-    <ul class="rows">
-      {% for post in recent_posts %}{% include "blog/_row.html" %}{% endfor %}
+    <ul class="rows rows-plain">
+      {% for post in recent_posts %}{% include "blog/_row.html" with plain=True %}{% endfor %}
     </ul>
     <p class="more"><a href="{% url 'blog:list' %}">All posts</a></p>
   </div>
@@ -45,22 +58,7 @@
 {% endif %}
 
 <section class="split">
-  <h2>Skills</h2>
-  <div class="prose">
-    <p>I focus on backend systems, REST APIs, and full-stack Django applications.</p>
-    <ul class="skills">
-      {% for skill in skills %}<li>{{ skill }}</li>{% endfor %}
-    </ul>
-  </div>
-</section>
-
-<section class="split">
   <h2>Contact</h2>
-  <div>
-    <p class="prose">I'm open to freelance projects and full-time opportunities.</p>
-    <div class="actions">
-      <a href="{% url 'contact:form' %}" class="button">Send a message</a>
-    </div>
-  </div>
+  <p>I'm open to freelance projects and full-time opportunities. <a href="{% url 'contact:form' %}">Send me a message</a></p>
 </section>
 {% endblock %}

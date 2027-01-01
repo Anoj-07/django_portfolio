@@ -1,6 +1,6 @@
 {% load split_filters %}
 <li class="row">
-  {% if post.featured_image %}<img class="row-thumb" src="{{ post.featured_image|absurl:request }}" alt="" loading="lazy">{% endif %}
+  {% if post.featured_image and not plain %}<img class="row-thumb" src="{{ post.featured_image|absurl:request }}" alt="" loading="lazy">{% endif %}
   <div class="row-text">
     <h3 class="row-title"><a href="{% url 'blog:detail' post.slug %}">{{ post.title }}</a></h3>
     {% if post.excerpt %}<p class="row-summary">{{ post.excerpt|truncatewords:28 }}</p>{% endif %}

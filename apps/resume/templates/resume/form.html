@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} {{ kind }} | {{ site_name }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <a href="{% url 'experience' %}#{{ kind }}" class="back-link">Back to {{ kind }}</a>
+  <h1>{% if object %}Edit {{ kind }}{% else %}Add {{ kind }}{% endif %}</h1>
+</header>
+
+<form method="post" class="form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+  <div class="field{% if field.name == 'is_published' %} field-check{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required and field.name != 'is_published' %} <span>(optional)</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<p class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+  <div class="actions">
+    <c-lb.button type="submit" variant="primary">{% if object %}Save changes{% else %}Add {{ kind }}{% endif %}</c-lb.button>
+    <c-lb.button as="a" btnStyle="outline" href="{% url 'experience' %}#{{ kind }}">Cancel</c-lb.button>
+  </div>
+</form>
+{% endblock %}

@@ -17,6 +17,7 @@ from django.utils.html import strip_tags
 
 from apps.blog.models import BlogPost
 from apps.projects.models import Project
+from apps.resume.models import Education, Experience
 from portfolio_api.context_processors import get_site_profile
 
 CHUNK_CHARS = 900
@@ -97,6 +98,33 @@ def _profile_passages(name):
     )
 
 
+def _resume_passages(name):
+    for model, verb, keywords in (
+        (Experience, 'worked as', 'experience work job career company employer role position worked'),
+        (Education, 'studied', 'education study studied degree college university school course qualification'),
+    ):
+        entries = list(model.objects.filter(is_published=True))
+        url = f"{reverse('experience')}#{model._meta.model_name}"
+        if entries:
+            title = str(model._meta.verbose_name_plural).capitalize()
+            listing = '; '.join(
+                f"{e} ({e.start_date:%B %Y} to {f'{e.end_date:%B %Y}' if e.end_date else 'present'})" for e in entries
+            )
+            yield Passage(title, url, f'{title} of {name}, newest first: {listing}.', f'{keywords} current currently now latest')
+        for entry in entries:
+            facts = [f'{name} {verb} {entry}.']
+            if entry.end_date:
+                facts.append(f'This was from {entry.start_date:%B %Y} to {entry.end_date:%B %Y}.')
+            else:
+                facts.append(f'This started in {entry.start_date:%B %Y} and is ongoing.')
+            if entry.location:
+                facts.append(f'Location: {entry.location}.')
+            if entry.detail:
+                facts.append(f"{'Type' if model is Experience else 'Grade'}: {entry.detail}.")
+            facts += [point if point.endswith('.') else f'{point}.' for point in entry.points]
+            yield Passage(str(entry), url, '\n'.join(facts), keywords if entry.end_date else f'{keywords} current currently now')
+
+
 def _project_passages(name):
     projects = list(Project.objects.order_by('-created_at'))
     if not projects:
@@ -148,7 +176,7 @@ def _post_passages(name):
 
 def build_passages():
     name = site_owner_name()
-    return [*_profile_passages(name), *_project_passages(name), *_post_passages(name)]
+    return [*_profile_passages(name), *_resume_passages(name), *_project_passages(name), *_post_passages(name)]
 
 
 # ---------- Search ----------

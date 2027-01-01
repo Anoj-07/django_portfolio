@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Experience and education | {{ site_name }}{% endblock %}
+{% block description %}Work experience and education of {{ site_name }}.{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Experience and education</h1>
+  {% if not experience and not education and not can_edit_resume %}<p class="lead">Nothing here yet. Please check back soon.</p>{% endif %}
+</header>
+
+{% include "resume/_section.html" with kind="experience" title="Experience" entries=experience can_edit=can_edit_resume %}
+{% include "resume/_section.html" with kind="education" title="Education" entries=education can_edit=can_edit_resume %}
+{% endblock %}

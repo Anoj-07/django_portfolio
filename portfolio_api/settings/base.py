@@ -7,6 +7,8 @@ import os
 
 from django.utils.csp import CSP
 
+from .unfold import UNFOLD  # noqa: F401  the admin theme and sidebar
+
 NPM_BIN_PATH = os.environ.get('NPM_BIN_PATH', '/home/anojrawal/.nvm/versions/node/v22.22.1/bin/npm')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -47,6 +49,7 @@ INSTALLED_APPS = [
     'apps.blog',
     'apps.contact',
     'apps.projects',
+    'apps.resume',
     'apps.chatbot',
     'apps.security',
 ]

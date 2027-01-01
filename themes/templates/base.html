@@ -1,4 +1,4 @@
-{% load static tailwind_tags %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-  {% tailwind_css %}
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <script src="{% static 'js/site.js' %}" defer></script>
   <script src="{% static 'js/reveal.js' %}" defer></script>
@@ -35,6 +35,8 @@
       <a href="{% url 'home' %}" class="brand">{{ site_name }}</a>
       {% with section=request.resolver_match.app_name %}
       <nav class="site-nav" aria-label="Main">
+        <a href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'experience' %}"{% if section == 'resume' or request.resolver_match.url_name == 'experience' %} aria-current="true"{% endif %}>Experience</a>
         <a href="{% url 'projects:list' %}"{% if section == 'projects' %} aria-current="true"{% endif %}>Projects</a>
         <a href="{% url 'blog:list' %}"{% if section == 'blog' %} aria-current="true"{% endif %}>Blog</a>
         <a href="{% url 'contact:form' %}"{% if section == 'contact' %} aria-current="true"{% endif %}>Contact</a>

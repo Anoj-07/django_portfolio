@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ kind }} | {{ site_name }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Delete this {{ kind }}?</h1>
+  <p class="lead">“{{ object }}” will be removed from your site. This can't be undone. To only hide it, edit it and untick “Show on website”.</p>
+</header>
+
+<form method="post" class="actions">
+  {% csrf_token %}
+  <c-lb.button type="submit" variant="error">Delete {{ kind }}</c-lb.button>
+  <c-lb.button as="a" btnStyle="outline" href="{% url 'experience' %}#{{ kind }}">Keep it</c-lb.button>
+</form>
+{% endblock %}

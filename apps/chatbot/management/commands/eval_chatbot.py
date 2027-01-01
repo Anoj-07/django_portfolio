@@ -9,6 +9,7 @@ from django.urls import reverse
 from apps.blog.models import BlogPost
 from apps.chatbot.answers import answer_question, ai_is_configured
 from apps.projects.models import Project
+from apps.resume.models import Education, Experience
 from portfolio_api.context_processors import get_site_profile
 
 # Nothing on the site answers these, so the only right reply is "I couldn't find that".
@@ -30,6 +31,10 @@ def build_cases():
             yield f'What technology is {project.title} built with?', url
     for post in BlogPost.objects.filter(status='published'):
         yield f'What is "{post.title}" about?', reverse('blog:detail', args=[post.slug])
+    for job in Experience.objects.filter(is_published=True):
+        yield f'What did you do at {job.company}?', job.get_absolute_url()
+    for course in Education.objects.filter(is_published=True):
+        yield f'Tell me about your studies at {course.institution}', course.get_absolute_url()
     if Project.objects.exists():
         yield 'Which projects have you built?', reverse('projects:list')
     if BlogPost.objects.filter(status='published').exists():

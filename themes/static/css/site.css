@@ -52,10 +52,24 @@
   --error: #ff9a8f;
 }
 
+/* daisyUI and labb components use the same colours as the rest of the site. */
+[data-theme] {
+  --color-base-100: var(--bg);
+  --color-base-200: var(--surface);
+  --color-base-300: var(--line);
+  --color-base-content: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-content: var(--on-accent);
+  --color-error: var(--error);
+  --color-error-content: var(--bg);
+  --radius-field: var(--radius);
+}
+
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* The padding keeps the sticky header from covering a section you jump to. */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
 
 [hidden] { display: none !important; }
 
@@ -86,8 +100,8 @@ h3 { font-size: 1.1875rem; font-weight: 600; }
 ul, ol, dl { padding: 0; list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
 
-a { color: var(--accent); text-underline-offset: 0.2em; transition: color 0.15s; }
-a:hover { color: var(--accent-hover); }
+a:where(:not(.btn)) { color: var(--accent); text-underline-offset: 0.2em; transition: color 0.15s; }
+a:where(:not(.btn)):hover { color: var(--accent-hover); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
@@ -198,6 +212,10 @@ a:hover { color: var(--accent-hover); }
 .button-quiet { background: transparent; color: var(--text); border-color: var(--control); }
 .button-quiet:hover { background: var(--surface); border-color: var(--text); color: var(--text); }
 
+/* labb buttons, sized to match .button */
+.btn { height: 2.75rem; padding-inline: 1.25rem; font-size: 1rem; box-shadow: none; }
+.btn.btn-sm { height: 2.25rem; padding-inline: 0.875rem; font-size: 0.9375rem; }
+
 /* ---------- Project and post rows ---------- */
 .row {
   position: relative; isolation: isolate;
@@ -224,7 +242,8 @@ a:hover { color: var(--accent-hover); }
 .row-title a::after { content: ""; position: absolute; inset: 0; }
 .row:hover .row-title a { color: var(--accent); text-decoration: underline; }
 .row-summary { margin-top: 0.125rem; color: var(--muted); }
-.row-meta { display: flex; flex-wrap: wrap; column-gap: var(--space-2); margin-top: 0.25rem; font-size: 0.9375rem; color: var(--muted); }
+.row-meta { margin-top: 0.25rem; font-size: 0.9375rem; color: var(--muted); }
+.row-meta span:not(:last-child)::after { content: " ·"; }
 .row-thumb {
   flex: none; width: 7.5rem; height: 5.625rem; object-fit: cover;
   border-radius: var(--radius); background: var(--surface);
@@ -271,6 +290,22 @@ a:hover { color: var(--accent-hover); }
 .facts { display: grid; align-content: start; gap: var(--space-2); font-size: 1rem; }
 .facts dt { font-size: 0.9375rem; color: var(--muted); }
 
+/* ---------- Home page lists ---------- */
+/* Text only: no pictures and no lines between items, just space. */
+.rows-plain { display: grid; gap: var(--space-4); }
+.rows-plain > li { padding: 0; border: 0; }
+.rows-plain > .row::before { inset: -0.625rem -0.75rem; }
+.rows-plain .row-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+.skills { columns: 2; column-gap: var(--space-4); padding-left: 1.2em; list-style: disc; }
+.skills li { break-inside: avoid; margin-bottom: 0.25rem; }
+.skills li::marker { color: var(--accent); }
+
+/* ---------- Experience and education ---------- */
+.entry-points { margin-top: 0.5rem; padding-left: 1.2em; list-style: disc; color: var(--muted); }
+.entry-actions { display: flex; gap: var(--space-1); margin-top: 0.75rem; }
+.entry-add { margin-top: var(--space-2); }
+
 /* ---------- Long-form text ---------- */
 .prose { max-width: 40rem; font-size: 1.125rem; line-height: 1.7; }
 .prose > * + * { margin-top: 1.25em; }
@@ -298,9 +333,6 @@ a:hover { color: var(--accent-hover); }
 .comment-by time { margin-left: 0.5rem; font-weight: 400; font-size: 0.9375rem; color: var(--muted); }
 .comment-form { margin-top: var(--space-4); }
 
-.skills { columns: 2; column-gap: var(--space-4); }
-.skills li { break-inside: avoid; }
-
 /* ---------- Forms ---------- */
 .form { display: grid; gap: var(--space-3); max-width: 36rem; }
 .form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-2); }
@@ -315,6 +347,16 @@ a:hover { color: var(--accent-hover); }
   border: 1px solid var(--control); border-radius: var(--radius);
   font: inherit; font-size: 1rem;
 }
+.field select {
+  display: block; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem;
+  background: var(--bg); color: var(--text); border: 1px solid var(--control); border-radius: var(--radius);
+  font: inherit; font-size: 1rem;
+}
+.field label::first-letter { text-transform: uppercase; }
+.field-help { margin-top: 0.25rem; font-size: 0.9375rem; color: var(--muted); }
+.field-check { display: flex; align-items: center; gap: 0.625rem; }
+.field-check label { order: 1; margin: 0; }
+.field-check input { width: 1.25rem; min-height: 1.25rem; accent-color: var(--accent); }
 .field textarea { min-height: 9rem; resize: vertical; }
 .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 1; }
 .field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
@@ -419,7 +461,9 @@ a:hover { color: var(--accent-hover); }
   .chat-open { right: 1rem; bottom: 1rem; }
   .chat { right: 0.5rem; bottom: 0.5rem; width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
   .site-header .container { flex-wrap: wrap; row-gap: 0; padding-block: 0.375rem; }
-  .site-nav { order: 1; width: 100%; margin-left: -0.75rem; }
+  .site-nav { order: 1; width: calc(100% + 0.8rem); flex-wrap: wrap; margin-inline: -0.4rem; }
+  .site-nav a { padding-inline: 0.4rem; font-size: 0.9375rem; }
+  .site-nav a::after { left: 0.4rem; right: 0.4rem; }
   .form-pair { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -448,6 +492,9 @@ a:hover { color: var(--accent-hover); }
     transition: opacity 0.6s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition-delay: calc(var(--order, 0) * 80ms);
   }
+
+  /* Menu links to a section glide there. */
+  &:root { scroll-behavior: smooth; }
 
   /* Hover and press. */
   .button { transition: background-color 0.15s, border-color 0.15s, transform 0.2s; }

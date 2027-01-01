@@ -1,0 +1,38 @@
+{# Usage: {% include "resume/_section.html" with kind="experience" title="Experience" entries=experience can_edit=can_edit_resume %} #}
+{% if entries or can_edit %}
+<section class="split" id="{{ kind }}">
+  <h2>{{ title }}</h2>
+  <div>
+    {% if entries %}
+    <ul class="rows rows-plain">
+      {% for entry in entries %}
+      <li class="entry">
+        <h3>{{ entry.heading }}</h3>
+        <p>{% if entry.link %}<a href="{{ entry.link }}" rel="noopener">{{ entry.place }}</a>{% else %}{{ entry.place }}{% endif %}</p>
+        <p class="row-meta">
+          <span>{{ entry.start_date|date:"M Y" }} to {% if entry.end_date %}{{ entry.end_date|date:"M Y" }}{% else %}present{% endif %}</span>
+          {% if entry.detail %}<span>{{ entry.detail }}</span>{% endif %}
+          {% if entry.location %}<span>{{ entry.location }}</span>{% endif %}
+          {% if not entry.is_published %}<span>Hidden from visitors</span>{% endif %}
+        </p>
+          {% if entry.points %}
+          <ul class="entry-points">{% for point in entry.points %}<li>{{ point }}</li>{% endfor %}</ul>
+          {% endif %}
+          {% if can_edit %}
+          <div class="entry-actions">
+            <c-lb.button as="a" size="sm" btnStyle="outline" href="{% url 'resume:edit' kind entry.pk %}" aria-label="Edit {{ entry }}">Edit</c-lb.button>
+            <c-lb.button as="a" size="sm" btnStyle="outline" variant="error" href="{% url 'resume:delete' kind entry.pk %}" aria-label="Delete {{ entry }}">Delete</c-lb.button>
+          </div>
+          {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Nothing here yet. Visitors won't see this section until you add something.</p>
+    {% endif %}
+    {% if can_edit %}
+    <p class="entry-add"><c-lb.button as="a" size="sm" variant="primary" href="{% url 'resume:add' kind %}">Add {{ kind }}</c-lb.button></p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

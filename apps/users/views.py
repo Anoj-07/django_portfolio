@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from django.urls import reverse_lazy
 from apps.blog.models import BlogPost
 from apps.projects.models import Project
+from apps.resume.views import resume_context
 from .models import UserProfile
 from .forms import UserForm, UserProfileForm
 
@@ -41,6 +42,7 @@ class HomePageView(TemplateView):
             display_name = 'Anoj Rawal'
 
         context.update({
+            **resume_context(self.request.user),
             'about_user': about_user,
             'profile': profile,
             'skills': skills,

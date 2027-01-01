@@ -1,5 +1,10 @@
-from portfolio_api.settings.base import * 
+"""Look and sidebar of the admin (django-unfold)."""
+from django.urls import reverse_lazy
 
+
+def _list(model):
+    """Address of an admin list. Looked up by name, so a custom ADMIN_URL works."""
+    return reverse_lazy(f"admin:{model}_changelist")
 
 
 UNFOLD = {
@@ -40,23 +45,30 @@ UNFOLD = {
             {
                 "title": "Content",
                 "items": [
-                    {"title": "Blog Posts", "icon": "article", "link": "/admin/blog/blogpost/"},
-                    {"title": "Projects", "icon": "work", "link": "/admin/projects/project/"},
-                    {"title": "Comments", "icon": "comment", "link": "/admin/blog/blogcomment/"},
+                    {"title": "Blog Posts", "icon": "article", "link": _list("blog_blogpost")},
+                    {"title": "Projects", "icon": "work", "link": _list("projects_project")},
+                    {"title": "Comments", "icon": "comment", "link": _list("blog_blogcomment")},
+                ],
+            },
+            {
+                "title": "Resume",
+                "items": [
+                    {"title": "Experience", "icon": "business_center", "link": _list("resume_experience")},
+                    {"title": "Education", "icon": "school", "link": _list("resume_education")},
                 ],
             },
             {
                 "title": "Contacts",
                 "items": [
-                    {"title": "Messages", "icon": "mail", "link": "/admin/contact/contactmessage/"},
-                    {"title": "Newsletter", "icon": "notifications", "link": "/admin/contact/newsletter/"},
+                    {"title": "Messages", "icon": "mail", "link": _list("contact_contactmessage")},
+                    {"title": "Newsletter", "icon": "notifications", "link": _list("contact_newsletter")},
                 ],
             },
             {
                 "title": "Users",
                 "items": [
-                    {"title": "Users", "icon": "person", "link": "/admin/auth/user/"},
-                    {"title": "Profiles", "icon": "manage_accounts", "link": "/admin/users/userprofile/"},
+                    {"title": "Users", "icon": "person", "link": _list("auth_user")},
+                    {"title": "Profiles", "icon": "manage_accounts", "link": _list("users_userprofile")},
                 ],
             },
         ],

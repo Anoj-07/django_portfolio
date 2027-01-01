@@ -1,11 +1,11 @@
 css:
   build:
-    input: static_src/input.css
+    input: themes/static_src/input.css
     minify: true
-    output: static/css/output.css
+    output: themes/static/css/output.css
   scan:
     apps: {}
-    output: static_src/labb-classes.txt
+    output: themes/static_src/labb-classes.txt
     templates:
     - templates/**/*.html
     - '*/templates/**/*.html'

@@ -19,6 +19,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from apps.resume.views import ResumePageView
 from apps.users.views import HomePageView
 
 # Read admin URL from env so bots scanning /admin/ get a 404 in production.
@@ -35,6 +36,8 @@ urlpatterns = [
     path('contact/', include('apps.contact.urls')),
     # apps.users.urls is left out: its pages have no templates, so they only raised errors.
     path('chat/', include('apps.chatbot.urls')),
+    path('experience/', ResumePageView.as_view(), name='experience'),
+    path('resume/', include('apps.resume.urls')),
 ]
 
 # Serve media files in development

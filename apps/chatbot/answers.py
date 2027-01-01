@@ -75,7 +75,7 @@ def _sources(passages):
 def not_found():
     return Answer(
         f"I couldn't find that on this site. I can only answer from {site_owner_name()}'s "
-        'profile, projects and blog posts.',
+        'profile, experience, education, projects and blog posts.',
         found=False,
     )
 
