@@ -9,7 +9,9 @@ the `pro` module.
 """
 import os
 
-env = os.environ.get('DJANGO_ENV', 'dev').lower()
+# On Vercel, never fall back to dev: that would switch DEBUG on in public.
+default = 'pro' if os.environ.get('VERCEL') else 'dev'
+env = os.environ.get('DJANGO_ENV', default).lower()
 
 if env == 'pro':
     from .pro import *  # noqa: F401,F403

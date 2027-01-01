@@ -19,6 +19,7 @@ from .base import *
 
 import os
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 
 # ============================================================
@@ -28,6 +29,11 @@ import dj_database_url
 DEBUG = False
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+
+# The fallback key in base.py is in the repository. Anyone who has it could forge
+# sessions, so refuse to start with it.
+if SECRET_KEY.startswith("django-insecure"):
+    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a new, private value.")
 
 
 # ============================================================
@@ -121,6 +127,8 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 
 SESSION_COOKIE_NAME = "sid"
+
+SESSION_COOKIE_AGE = 60 * 60 * 24  # sign in again after a day
 
 
 # ============================================================

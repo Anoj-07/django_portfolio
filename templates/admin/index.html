@@ -1,5 +1,5 @@
 {% extends "admin/index.html" %}
-{% load admin_stats %}
+{% load static admin_stats %}
 
 {% block content %}
   {% get_admin_stats as stats %}
@@ -31,7 +31,7 @@
 
   {{ block.super }}
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{% static 'js/vendor/chart-4.6.4.umd.js' %}"></script>
   <script>
     (function() {
       const ctx = document.getElementById('siteStatsChart').getContext('2d');

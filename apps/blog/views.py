@@ -4,11 +4,12 @@ from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.db.models import Q
+from apps.security.limits import HOUR, allow
 from .models import BlogPost
 from .forms import BlogPostForm, BlogCommentForm
 
 
-def popular_topics(posts, limit=8):
+def popular_topics(posts, limit=4):
     """Most used tags across the given posts, ignoring differences in case."""
     counts = Counter()
     labels = {}
@@ -53,6 +54,9 @@ def blog_detail(request, slug):
 
     if request.method == 'POST':
         comment_form = BlogCommentForm(request.POST)
+
+        if comment_form.is_valid() and not allow(request, 'comment', 5, HOUR):
+            comment_form.add_error(None, "You've posted several comments in the last hour. Please try again later.")
 
         if comment_form.is_valid():
             comment = comment_form.save(commit=False)

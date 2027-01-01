@@ -4,48 +4,37 @@
 {% block description %}Posts on Django, Python, and software development by {{ site_name }}.{% endblock %}
 
 {% block content %}
-<header class="page-header">
+<header class="page-header compact">
   <h1>Blog</h1>
   <p class="lead">Notes on Django, Python, and building software.</p>
 </header>
 
-<div class="split">
-  <div class="filters">
-    <form method="get" role="search">
-      <div class="field">
-        <label for="search">Search posts</label>
-        <input type="search" id="search" name="search" value="{{ search }}">
-      </div>
-      {% if selected_tag %}<input type="hidden" name="tag" value="{{ selected_tag }}">{% endif %}
-      <button type="submit" class="button button-quiet">Search</button>
-    </form>
-
-    {% if topics %}
-    <nav aria-labelledby="topics-heading">
-      <h2 id="topics-heading">Topics</h2>
-      <ul class="filter-list">
-        <li><a href="{% url 'blog:list' %}{% querystring tag=None %}"{% if not selected_tag %} aria-current="true"{% endif %}>All</a></li>
-        {% for topic in topics %}
-        <li><a href="{% querystring tag=topic %}"{% if selected_tag|lower == topic|lower %} aria-current="true"{% endif %}>{{ topic }}</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
-    {% endif %}
-  </div>
-
-  <section aria-label="Results">
-    {% if search or selected_tag %}
-    <p class="result-note">
-      {{ posts|length }} post{{ posts|length|pluralize }}{% if selected_tag %} on {{ selected_tag }}{% endif %}{% if search %} matching “{{ search }}”{% endif %}.
-      <a href="{% url 'blog:list' %}">Clear filters</a>
-    </p>
-    {% elif not posts %}
-    <p>No posts here yet. Please check back soon.</p>
-    {% endif %}
-
-    <ul class="rows">
-      {% for post in posts %}{% include "blog/_row.html" %}{% endfor %}
+<div class="toolbar">
+  {% if topics %}
+  <nav aria-label="Filter by topic">
+    <ul class="filter-list">
+      <li><a href="{% url 'blog:list' %}{% querystring tag=None %}"{% if not selected_tag %} aria-current="true"{% endif %}>All</a></li>
+      {% for topic in topics %}
+      <li><a href="{% querystring tag=topic %}"{% if selected_tag|lower == topic|lower %} aria-current="true"{% endif %}>{{ topic }}</a></li>
+      {% endfor %}
     </ul>
-  </section>
+  </nav>
+  {% endif %}
+  {% include "partials/search.html" with label="Search posts" value=search keep="tag" keep_value=selected_tag %}
 </div>
+
+<section aria-label="Results">
+  {% if search or selected_tag %}
+  <p class="result-note">
+    {{ posts|length }} post{{ posts|length|pluralize }}{% if selected_tag %} on {{ selected_tag }}{% endif %}{% if search %} matching “{{ search }}”{% endif %}.
+    <a href="{% url 'blog:list' %}">Clear filters</a>
+  </p>
+  {% elif not posts %}
+  <p>No posts here yet. Please check back soon.</p>
+  {% endif %}
+
+  <ul class="rows">
+    {% for post in posts %}{% include "blog/_row.html" %}{% endfor %}
+  </ul>
+</section>
 {% endblock %}

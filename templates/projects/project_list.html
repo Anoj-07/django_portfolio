@@ -4,54 +4,43 @@
 {% block description %}Projects by {{ site_name }}.{% endblock %}
 
 {% block content %}
-<header class="page-header">
+<header class="page-header compact">
   <h1>Projects</h1>
   <p class="lead">Web applications I've built or am working on.</p>
 </header>
 
-<div class="split">
-  <div class="filters">
-    <form method="get" role="search">
-      <div class="field">
-        <label for="search">Search projects</label>
-        <input type="search" id="search" name="search" value="{{ search }}">
-      </div>
-      {% if selected_status %}<input type="hidden" name="status" value="{{ selected_status }}">{% endif %}
-      <button type="submit" class="button button-quiet">Search</button>
-    </form>
-
-    <nav aria-labelledby="status-heading">
-      <h2 id="status-heading">Status</h2>
-      <ul class="filter-list">
-        <li><a href="{% url 'projects:list' %}{% querystring status=None page=None %}"{% if not selected_status %} aria-current="true"{% endif %}>All</a></li>
-        {% for value, label in statuses %}
-        <li><a href="{% querystring status=value page=None %}"{% if selected_status == value %} aria-current="true"{% endif %}>{{ label }}</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
-  </div>
-
-  <section aria-label="Results">
-    {% if search or selected_status %}
-    <p class="result-note">
-      {{ page_obj.paginator.count }} project{{ page_obj.paginator.count|pluralize }}{% if search %} matching “{{ search }}”{% endif %}.
-      <a href="{% url 'projects:list' %}">Clear filters</a>
-    </p>
-    {% elif not projects %}
-    <p>No projects here yet. Please check back soon.</p>
-    {% endif %}
-
-    <ul class="rows">
-      {% for project in projects %}{% include "projects/_row.html" %}{% endfor %}
+<div class="toolbar">
+  <nav aria-label="Filter by status">
+    <ul class="filter-list">
+      <li><a href="{% url 'projects:list' %}{% querystring status=None page=None %}"{% if not selected_status %} aria-current="true"{% endif %}>All</a></li>
+      {% for value, label in statuses %}
+      <li><a href="{% querystring status=value page=None %}"{% if selected_status == value %} aria-current="true"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
     </ul>
-
-    {% if is_paginated %}
-    <nav class="pagination" aria-label="Pages">
-      {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}" class="button button-quiet">Previous</a>{% else %}<span></span>{% endif %}
-      <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-      {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}" class="button button-quiet">Next</a>{% else %}<span></span>{% endif %}
-    </nav>
-    {% endif %}
-  </section>
+  </nav>
+  {% include "partials/search.html" with label="Search projects" value=search keep="status" keep_value=selected_status %}
 </div>
+
+<section aria-label="Results">
+  {% if search or selected_status %}
+  <p class="result-note">
+    {{ page_obj.paginator.count }} project{{ page_obj.paginator.count|pluralize }}{% if search %} matching “{{ search }}”{% endif %}.
+    <a href="{% url 'projects:list' %}">Clear filters</a>
+  </p>
+  {% elif not projects %}
+  <p>No projects here yet. Please check back soon.</p>
+  {% endif %}
+
+  <ul class="rows">
+    {% for project in projects %}{% include "projects/_row.html" %}{% endfor %}
+  </ul>
+
+  {% if is_paginated %}
+  <nav class="pagination" aria-label="Pages">
+    {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}" class="button button-quiet">Previous</a>{% else %}<span></span>{% endif %}
+    <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}" class="button button-quiet">Next</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+</section>
 {% endblock %}

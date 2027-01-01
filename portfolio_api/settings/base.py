@@ -5,6 +5,8 @@ This file contains common settings shared by `dev` and `pro`.
 from pathlib import Path
 import os
 
+from django.utils.csp import CSP
+
 NPM_BIN_PATH = os.environ.get('NPM_BIN_PATH', '/home/anojrawal/.nvm/versions/node/v22.22.1/bin/npm')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -45,6 +47,8 @@ INSTALLED_APPS = [
     'apps.blog',
     'apps.contact',
     'apps.projects',
+    'apps.chatbot',
+    'apps.security',
 ]
 
 # LocMemCache: per-process, resets on restart — fine for dev and single-worker deploys.
@@ -59,9 +63,33 @@ CACHES = {
 # django-ratelimit: use IP address as the default key
 RATELIMIT_USE_CACHE = 'default'
 
+# Chatbot. Without a key it still works, by quoting matching content.
+GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '')
+CHATBOT_MODEL = os.environ.get('CHATBOT_MODEL', 'openai/gpt-oss-120b')
+# AI answers per day, for the whole site and for each visitor.
+CHATBOT_DAILY_LIMIT = int(os.environ.get('CHATBOT_DAILY_LIMIT', 100))
+CHATBOT_VISITOR_LIMIT = int(os.environ.get('CHATBOT_VISITOR_LIMIT', 20))
+
+# Browsers only run and load what is listed here, so injected scripts do nothing.
+# If uploads move to another host (Cloudinary, S3), add that host to img-src.
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.NONCE],
+    'style-src': [CSP.SELF, 'https://fonts.googleapis.com'],
+    'font-src': ['https://fonts.gstatic.com'],
+    'img-src': [CSP.SELF, 'data:'],
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.SELF],
+    'form-action': [CSP.SELF],
+    'frame-ancestors': [CSP.NONE],
+}
+
+LOGIN_URL = 'admin:login'
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',  # must be directly after SecurityMiddleware
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'django.middleware.gzip.GZipMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -69,6 +97,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'apps.security.middleware.SecurityMiddleware',
 ]
 
 ROOT_URLCONF = 'portfolio_api.urls'
@@ -85,6 +114,7 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
+                'django.template.context_processors.csp',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'portfolio_api.context_processors.site_settings',
@@ -105,6 +135,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 12},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',

@@ -7,11 +7,12 @@
   const describe = () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     toggle.setAttribute('aria-label', `Switch to ${next} theme`);
+    toggle.title = `Switch to ${next} theme`;
   };
 
   toggle.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* storage blocked */ }
+    try { localStorage.setItem('theme-choice', root.dataset.theme); } catch (e) { /* storage blocked */ }
     describe();
   });
   describe();

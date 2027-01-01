@@ -17,11 +17,12 @@ class BlogPostForm(forms.ModelForm):
 
 
 class BlogCommentForm(forms.ModelForm):
+    content = forms.CharField(max_length=2000, widget=forms.Textarea(attrs={'rows': 5}))
+
     class Meta:
         model = BlogComment
         fields = ['author', 'email', 'content']
         widgets = {
             'author': forms.TextInput(attrs={'autocomplete': 'name'}),
             'email': forms.EmailInput(attrs={'autocomplete': 'email'}),
-            'content': forms.Textarea(attrs={'rows': 5}),
         }

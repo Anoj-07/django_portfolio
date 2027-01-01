@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.utils.functional import SimpleLazyObject
 
 
-def _get_site_profile():
+def get_site_profile():
     """Profile of the person this site is about (same rule as the home page)."""
     active = User.objects.filter(is_active=True).select_related('profile')
     owner = active.filter(username__iexact='anojrawal').first() or active.first()
@@ -17,7 +17,7 @@ def site_settings(request):
         # Build from request so it's correct on every environment
         site_url = request.build_absolute_uri('/').rstrip('/')
     # Lazy, so pages that don't use these (the admin) never run the query.
-    profile = SimpleLazyObject(_get_site_profile)
+    profile = SimpleLazyObject(get_site_profile)
     return {
         'SITE_URL': site_url,
         'site_profile': profile,

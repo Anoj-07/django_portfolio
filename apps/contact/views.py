@@ -2,17 +2,14 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import CreateView, ListView
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.urls import reverse_lazy
 from django.contrib import messages
+from apps.security.limits import HOUR, allow
 from .models import ContactMessage
 from .forms import ContactMessageForm, NewsletterForm
-
-
-def _rate_limited_response(request):
-    return render(request, '429.html', status=429)
 
 
 class ContactCreateView(CreateView):
@@ -20,6 +17,12 @@ class ContactCreateView(CreateView):
     form_class    = ContactMessageForm
     template_name = 'contact/contact_form.html'
     success_url   = reverse_lazy('contact:success')
+
+    def form_valid(self, form):
+        if not allow(self.request, 'contact', 5, HOUR):
+            form.add_error(None, "You've sent several messages in the last hour. Please try again later.")
+            return self.form_invalid(form)
+        return super().form_valid(form)
 
     def form_invalid(self, form):
         messages.error(self.request, 'Please fix the errors below and try again.')
@@ -53,17 +56,20 @@ def contact_success(request):
 @require_POST
 def subscribe_newsletter(request):
     form = NewsletterForm(request.POST)
-    if form.is_valid():
+    if form.is_valid() and allow(request, 'newsletter', 5, HOUR):
         form.save()
         messages.success(request, 'You have been subscribed to our newsletter!')
     return redirect('/')
 
 
-class MessageListView(LoginRequiredMixin, ListView):
+class MessageListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     model               = ContactMessage
     template_name       = 'contact/message_list.html'
     context_object_name = 'contact_messages'
     paginate_by         = 20
+
+    def test_func(self):
+        return self.request.user.is_staff
 
     def get_queryset(self):
         return ContactMessage.objects.all().order_by('-created_at')

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Page not found</h1>
+  <p class="lead">This page doesn't exist or has moved.</p>
+  <div class="actions"><a href="{% url 'home' %}" class="button">Go to the home page</a></div>
+</header>
+{% endblock %}

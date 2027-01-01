@@ -5,6 +5,11 @@ from .models import ContactMessage, Newsletter
 
 
 class ContactMessageForm(forms.ModelForm):
+    message = forms.CharField(max_length=5000, widget=forms.Textarea(attrs={
+        'placeholder': 'Tell me what you have in mind…',
+        'rows': 5,
+    }))
+
     class Meta:
         model = ContactMessage
         fields = ['name', 'email', 'phone', 'subject', 'message']
@@ -23,10 +28,6 @@ class ContactMessageForm(forms.ModelForm):
             }),
             'subject': forms.TextInput(attrs={
                 'placeholder': 'What is this about?',
-            }),
-            'message': forms.Textarea(attrs={
-                'placeholder': 'Tell me what you have in mind…',
-                'rows': 5,
             }),
         }
 

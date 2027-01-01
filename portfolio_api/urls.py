@@ -33,7 +33,8 @@ urlpatterns = [
     path('blog/', include('apps.blog.urls')),
     path('projects/', include('apps.projects.urls')),
     path('contact/', include('apps.contact.urls')),
-    path('user/', include('apps.users.urls')),
+    # apps.users.urls is left out: its pages have no templates, so they only raised errors.
+    path('chat/', include('apps.chatbot.urls')),
 ]
 
 # Serve media files in development
