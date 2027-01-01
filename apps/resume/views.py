@@ -45,6 +45,12 @@ class EntryMixin(PermissionRequiredMixin):
         user = self.request.user
         return user.is_staff and user.has_perm(f'resume.{self.action}_{self.model._meta.model_name}')
 
+    def handle_no_permission(self):
+        # Redirecting to the login page would tell anyone the private ADMIN_URL.
+        if not self.request.user.is_authenticated:
+            raise Http404
+        return super().handle_no_permission()
+
     def get_queryset(self):
         return self.model.objects.all()
 

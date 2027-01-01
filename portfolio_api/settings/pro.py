@@ -43,6 +43,7 @@ if SECRET_KEY.startswith("django-insecure"):
 ALLOWED_HOSTS = [
     "anojrawal.com.np",
     "www.anojrawal.com.np",
+    "anojrawal07.vercel.app",
 ]
 
 # Additional domains from environment variables

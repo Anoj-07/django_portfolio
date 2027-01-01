@@ -1,0 +1,76 @@
+{
+  "experience": [
+    {
+      "role": "Backend Devloper",
+      "company": "Autonomous Technology Pvt.Ltd",
+      "company_url": "",
+      "employment_type": "full_time",
+      "location": "Pepsicola, sunrise, Kathamdu",
+      "start_date": "2026-01-01",
+      "end_date": null,
+      "description": "",
+      "is_published": true
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.Tech Computer Science Engineering (Cloud Technology and Information Security)",
+      "institution": "Assam DownTown University",
+      "institution_url": "https://adtu.in",
+      "grade": "",
+      "location": "Assam, India",
+      "start_date": "2021-10-01",
+      "end_date": "2025-10-01",
+      "description": "",
+      "is_published": true
+    }
+  ],
+  "projects": [
+    {
+      "title": "Pharmacy",
+      "slug": "pharmacy",
+      "short_description": "Pharmacy Management System",
+      "description": "This helps to apply pharmacy",
+      "technologies": "Django, Django rest Framework",
+      "github_url": null,
+      "live_url": null,
+      "status": "in_progress",
+      "start_date": "2026-05-01",
+      "end_date": "2026-08-07",
+      "created_at": "2026-05-19T04:14:20.057821+00:00"
+    },
+    {
+      "title": "multiple securitires",
+      "slug": "multiple-securitires",
+      "short_description": "it is a gurad and client management system",
+      "description": "IT help to amnage gurad and clinet and assign guard to compnay or any client",
+      "technologies": "Django, Django rest Framework",
+      "github_url": null,
+      "live_url": null,
+      "status": "completed",
+      "start_date": "2025-12-18",
+      "end_date": "2026-02-19",
+      "created_at": "2026-05-22T04:13:29.384517+00:00"
+    }
+  ],
+  "posts": [
+    {
+      "title": "Getting Started with FastAPI: Build Modern Python APIs Faster",
+      "slug": "getting-started-with-fastapi-build-modern-python-a",
+      "excerpt": "Learn how to build high-performance APIs using FastAPI, one of the fastest-growing Python web frameworks. This beginner-friendly guide covers installation, routing, request handling, and automatic API documentation.",
+      "content": "Getting Started with FastAPI: Build Modern Python APIs Faster\r\n\r\nPython has become one of the most popular programming languages for backend development, and when it comes to building APIs quickly and efficiently, FastAPI stands out as a modern and powerful framework.\r\n\r\nFastAPI is designed for speed, simplicity, and developer productivity. It provides automatic validation, interactive API documentation, and excellent performance right out of the box.\r\n\r\nWhy Choose FastAPI?\r\n\r\nHere are some reasons why developers love FastAPI:\r\n\r\nExtremely fast performance\r\nEasy to learn and use\r\nBuilt-in data validation using Pydantic\r\nAutomatic Swagger and ReDoc documentation\r\nAsync support for better scalability\r\nClean and modern Python syntax\r\n\r\nMany startups and large companies are adopting FastAPI because it reduces development time while maintaining high performance.\r\n\r\nInstalling FastAPI\r\n\r\nTo get started, install FastAPI and Uvicorn:\r\n\r\npip install fastapi uvicorn\r\n\r\nUvicorn is the ASGI server used to run FastAPI applications.\r\n\r\nCreating Your First API\r\n\r\nCreate a file named main.py and add the following code:\r\n\r\nfrom fastapi import FastAPI\r\n\r\napp = FastAPI()\r\n\r\n@app.get(\"/\")\r\ndef home():\r\n    return {\"message\": \"Hello, FastAPI!\"}\r\n\r\nNow run the server using:\r\n\r\nuvicorn main:app --reload\r\n\r\nVisit:\r\n\r\nhttp://127.0.0.1:8000\r\nSwagger Docs: http://127.0.0.1:8000/docs\r\nRequest Parameters\r\n\r\nFastAPI makes handling request parameters very simple.\r\n\r\n@app.get(\"/items/{item_id}\")\r\ndef get_item(item_id: int):\r\n    return {\"item_id\": item_id}\r\n\r\nFastAPI automatically validates the parameter type and returns errors if invalid data is provided.\r\n\r\nRequest Body with Pydantic\r\n\r\nYou can use Pydantic models for request validation.\r\n\r\nfrom pydantic import BaseModel\r\n\r\nclass Item(BaseModel):\r\n    name: str\r\n    price: float\r\n\r\n@app.post(\"/items/\")\r\ndef create_item(item: Item):\r\n    return item\r\n\r\nThis approach keeps your APIs clean, secure, and easy to maintain.\r\n\r\nAutomatic API Documentation\r\n\r\nOne of FastAPI’s best features is automatic documentation generation.\r\n\r\nFastAPI provides:\r\n\r\nSwagger UI\r\nReDoc documentation\r\n\r\nThis makes testing APIs much easier for developers and teams.",
+      "tags": "FastAPI, Python, Backend Development, API Development, Web Development, Programming, Beginner Guide",
+      "status": "published",
+      "published_at": "2026-05-19T05:10:38.869459+00:00"
+    },
+    {
+      "title": "Chandra prakash joshi",
+      "slug": "chandra-prakash-joshi",
+      "excerpt": "hello",
+      "content": "he is a nice person",
+      "tags": "",
+      "status": "draft",
+      "published_at": "2026-05-22T04:10:32.845844+00:00"
+    }
+  ]
+}

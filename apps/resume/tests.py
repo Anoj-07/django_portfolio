@@ -1,5 +1,7 @@
 import datetime
+from importlib import import_module
 
+from django.apps import apps
 from django.contrib.auth.models import Permission, User
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -109,8 +111,10 @@ class VisitorTests(TestCase):
             reverse('resume:delete', args=['experience', self.old.pk]),
         ]
         for url in urls:
-            self.assertRedirects(
-                self.client.post(url, JOB), f"{reverse('admin:login')}?next={url}", fetch_redirect_response=False)
+            for response in (self.client.get(url), self.client.post(url, JOB)):
+                # Not a redirect to the login page: that would reveal the private ADMIN_URL.
+                self.assertEqual(response.status_code, 404)
+                self.assertNotContains(response, reverse('admin:index'), status_code=404)
         ordinary = User.objects.create_user('ordinary')
         ordinary.user_permissions.set(Permission.objects.filter(content_type__app_label='resume'))
         for user in (ordinary, User.objects.create_user('helper', is_staff=True)):
@@ -127,3 +131,30 @@ class VisitorTests(TestCase):
         self.assertIn('NewCo', answer_question('Where do you work now?').text)
         self.assertIn('OldCo', answer_question('Tell me about the job at OldCo').text)
         self.assertNotIn('HiddenCo', answer_question('Tell me about HiddenCo').text)
+
+
+class FirstContentTests(TestCase):
+    """The one-time copy of content to the live site (migration 0002)."""
+    copy = staticmethod(import_module('apps.resume.migrations.0002_first_content').add_content)
+
+    def counts(self):
+        return [apps.get_model(name).objects.count() for name in (
+            'resume.Experience', 'resume.Education', 'projects.Project', 'blog.BlogPost')]
+
+    def test_fills_an_empty_site_once(self):
+        User.objects.create_user('owner')
+        self.copy(apps, None)
+        first = self.counts()
+        self.assertNotIn(0, first)
+        self.copy(apps, None)
+        self.assertEqual(self.counts(), first)
+
+    def test_keeps_what_is_already_there(self):
+        User.objects.create_user('owner')
+        Experience.objects.create(role='Mine', company='Here', start_date=datetime.date(2024, 1, 1))
+        self.copy(apps, None)
+        self.assertEqual(Experience.objects.get().role, 'Mine')
+
+    def test_does_nothing_without_a_user(self):
+        self.copy(apps, None)
+        self.assertEqual(self.counts(), [0, 0, 0, 0])
